@@ -219,19 +219,19 @@ function setNavH(){try{document.documentElement.style.setProperty('--navh',($('n
 function nextState(r){
   let i=0;
   for(let f=0;f<9;f++){
-    if(i>=r.length)return{done:false,frame:f,ball:0,standing:10};
+    if(i>=r.length)return{done:false,frame:f,ball:0,standing:10,fresh:true};
     if(r[i]===10){i++;continue;}
-    if(i+1>=r.length)return{done:false,frame:f,ball:1,standing:10-r[i]};
+    if(i+1>=r.length)return{done:false,frame:f,ball:1,standing:10-r[i],fresh:false};
     i+=2;
   }
   const t=r.slice(i);
-  if(t.length===0)return{done:false,frame:9,ball:0,standing:10};
-  if(t.length===1)return{done:false,frame:9,ball:1,standing:t[0]===10?10:10-t[0]};
+  if(t.length===0)return{done:false,frame:9,ball:0,standing:10,fresh:true};
+  if(t.length===1)return{done:false,frame:9,ball:1,standing:t[0]===10?10:10-t[0],fresh:t[0]===10};
   if(t.length===2){
-    if(t[0]===10)return{done:false,frame:9,ball:2,standing:t[1]===10?10:10-t[1]};
-    if(t[0]+t[1]===10)return{done:false,frame:9,ball:2,standing:10};
+    if(t[0]===10)return{done:false,frame:9,ball:2,standing:t[1]===10?10:10-t[1],fresh:t[1]===10};
+    if(t[0]+t[1]===10)return{done:false,frame:9,ball:2,standing:10,fresh:true};
   }
-  return{done:true,frame:9,ball:3,standing:0};
+  return{done:true,frame:9,ball:3,standing:0,fresh:false};
 }
 function frameIdx(r){
   const out=[];let i=0;
@@ -264,9 +264,11 @@ function score(r){
   return{cum,total:last.length?last[last.length-1]:0};
 }
 function standingBefore(r){return r.map((_,k)=>nextState(r.slice(0,k)).standing);}
-function sym(p,sb){
-  if(sb===10&&p===10)return'X';
-  if(sb<10&&p===sb)return'/';
+function freshBefore(r){return r.map((_,k)=>nextState(r.slice(0,k)).fresh);}
+function sym(p,sb,fr){
+  if(fr===undefined)fr=sb===10;
+  if(fr&&p===10)return'X';
+  if(!fr&&p===sb)return'/';
   if(p===0)return'–';
   return String(p);
 }
@@ -291,9 +293,9 @@ function analyze(games){
     if(g.s>=200)A.c200++;
     if(!A.best||g.s>A.best.s)A.best={s:g.s,d:g.d};
     if(gi>=2&&sameDay(games[gi-2].d,g.d)){const t=games[gi-2].s+games[gi-1].s+g.s;if(!A.s3||t>A.s3.t)A.s3={t,d:g.d};}
-    const sb=standingBefore(g.r),fi=frameIdx(g.r);let gs=0,ga=0,gc=0,run=0,go=0;
+    const sb=standingBefore(g.r),FB=freshBefore(g.r),fi=frameIdx(g.r);let gs=0,ga=0,gc=0,run=0,go=0;
     g.r.forEach((p,k)=>{
-      if(sb[k]===10){
+      if(FB[k]){
         A.first++;A.firstPins+=p;
         const lv=g.l&&g.l[k];
         if(p===10){A.strikes++;gs++;run++;if(run>A.maxStreak)A.maxStreak=run;if(run===3)A.streaks3++;}else run=0;
@@ -342,11 +344,11 @@ function ballStats(games){
   const m={};let mixed=false;
   games.forEach(g=>{
     if(g.bs&&g.bs.length)mixed=true;
-    const sb=standingBefore(g.r);
+    const sb=standingBefore(g.r),FB=freshBefore(g.r);
     g.r.forEach((p,k)=>{
       const b=ballAt(g,k);if(!b)return;
       const o=m[b]||(m[b]={n:b,f:0,s:0,p:0,a:0,c:0});
-      if(sb[k]===10){o.f++;o.p+=p;if(p===10)o.s++;}else{o.a++;if(p===sb[k])o.c++;}
+      if(FB[k]){o.f++;o.p+=p;if(p===10)o.s++;}else{o.a++;if(p===sb[k])o.c++;}
     });
   });
   return mixed?Object.values(m).filter(o=>o.f>=10).sort((a,b)=>b.p/b.f-a.p/a.f):[];
@@ -1214,15 +1216,15 @@ function duelCard(){
     +line('Moyenne',r=>r.avg)+line('Meilleur',r=>r.best)+line('Parties',r=>r.np)+line('Strikes',r=>showPct(r.st))+line('Spares',r=>showPct(r.sp))+'</table></div>';
 }
 function boardHTML(r,curF,L,ek){
-  const sc=score(r),fi=frameIdx(r),sb=standingBefore(r),nsb=nextState(r);L=L||{};
-  const sy=k=>{const t=sym(r[k],sb[k]);return(sb[k]===10&&r[k]<10&&L[k]&&isSplit(L[k]))?'<i class="spl">'+t+'</i>':t;};
+  const sc=score(r),fi=frameIdx(r),sb=standingBefore(r),FB=freshBefore(r),nsb=nextState(r);L=L||{};
+  const sy=k=>{const t=sym(r[k],sb[k],FB[k]);return(FB[k]&&r[k]<10&&L[k]&&isSplit(L[k]))?'<i class="spl">'+t+'</i>':t;};
   let h='<div class="board">';
   for(let f=0;f<10;f++){
     const ids=fi[f];let boxes='';
     if(f<9){
       let a='',b='';
       if(ids.length===1&&r[ids[0]]===10){b='X';}
-      else{if(ids[0]!==undefined)a=sy(ids[0]);if(ids[1]!==undefined)b=sym(r[ids[1]],sb[ids[1]]);}
+      else{if(ids[0]!==undefined)a=sy(ids[0]);if(ids[1]!==undefined)b=sym(r[ids[1]],sb[ids[1]],FB[ids[1]]);}
       boxes='<span>'+a+'</span><span>'+b+'</span>';
     }else{
       for(let j=0;j<3;j++)boxes+='<span>'+(ids[j]!==undefined?sy(ids[j]):'')+'</span>';
@@ -1233,9 +1235,9 @@ function boardHTML(r,curF,L,ek){
   return h+'</div>';
 }
 function gameDetail(g){
-  const r=g.r,l=g.l||{},sc=score(r),fi=frameIdx(r),sb=standingBefore(r),arr=src(),idx=arr.findIndex(x=>x.id===g.id);
+  const r=g.r,l=g.l||{},sc=score(r),fi=frameIdx(r),sb=standingBefore(r),FB=freshBefore(r),arr=src(),idx=arr.findIndex(x=>x.id===g.id);
   let st=0,sp=0,op=0,fb=0,fp=0,fo=0;
-  r.forEach((p,k)=>{if(sb[k]===10){fb++;fp+=p;if(p===10)st++;}else if(p===sb[k])sp++;else op++;});
+  r.forEach((p,k)=>{if(FB[k]){fb++;fp+=p;if(p===10)st++;}else if(p===sb[k])sp++;else op++;});
   fi.forEach(ids=>{if(ids.length&&!frameClosed(r,ids))fo++;});
   const dt=new Date(g.d);
   const when=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' · '+dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
@@ -1249,14 +1251,14 @@ function gameDetail(g){
     const ids=fi[f];if(!ids.length)continue;
     const parts=ids.map(k=>{
       const p=r[k];
-      if(sb[k]===10){
+      if(FB[k]){
         if(p===10)return'Strike';
         const lv=l[k];
         return p+' quille'+(p>1?'s':'')+(lv?' · reste '+lv.join('–')+(isSplit(lv)?' (split)':''):' · '+(10-p)+' restante'+(10-p>1?'s':''));
       }
       return p===sb[k]?'Spare réussi':'Spare raté ('+(sb[k]-p)+' restée'+(sb[k]-p>1?'s':'')+')';
     });
-    rows+='<tr><td>'+(f+1)+'</td><td>'+ids.map(k=>sym(r[k],sb[k])).join(' ')+'</td><td class="small">'+parts.join(' → ')+'</td><td><b>'+(sc.cum[f]===null?'':sc.cum[f])+'</b></td></tr>';
+    rows+='<tr><td>'+(f+1)+'</td><td>'+ids.map(k=>sym(r[k],sb[k],FB[k])).join(' ')+'</td><td class="small">'+parts.join(' → ')+'</td><td><b>'+(sc.cum[f]===null?'':sc.cum[f])+'</b></td></tr>';
   }
   h+='<div class="card"><h2>Détail frame par frame</h2><table class="gt"><tr><th>Fr.</th><th>Boules</th><th>Détail</th><th>Total</th></tr>'+rows+'</table>'
     +'<div class="small mute" style="margin-top:8px">Première boule : '+(fb?(fp/fb).toFixed(1):'—')+' quilles en moyenne.</div></div>';
@@ -1280,9 +1282,9 @@ function feOpen(k,f){
 }
 function feCard(){
   const fe=ui.fe,I=feInfo();if(!I)return'';
-  const sbt=standingBefore(I.test).slice(I.start);
-  const got=fe.rolls.length?fe.rolls.map((p,j)=>sym(p,sbt[j])).join(' '):'—';
-  const was=fe.old.length?fe.old.map((p,j)=>sym(p,standingBefore(I.o.r)[I.start+j])).join(' '):'—';
+  const sbt=standingBefore(I.test).slice(I.start),fbt=freshBefore(I.test).slice(I.start),fbo=freshBefore(I.o.r).slice(I.start);
+  const got=fe.rolls.length?fe.rolls.map((p,j)=>sym(p,sbt[j],fbt[j])).join(' '):'—';
+  const was=fe.old.length?fe.old.map((p,j)=>sym(p,standingBefore(I.o.r)[I.start+j],fbo[j])).join(' '):'—';
   let h='<div class="card" style="border-color:var(--warn)"><h2>Corriger la frame '+(fe.f+1)+'</h2><div class="small mute" style="margin-bottom:8px">Avant : <b>'+was+'</b> · nouvelle saisie : <b>'+got+'</b></div>';
   if(fe.pend!==null){
     const need=I.ns.standing;
@@ -1291,7 +1293,7 @@ function feCard(){
       +'<div class="row2"><button class="btn primary" data-act="fe-leave"'+(fe.sel.length===need?'':' disabled')+'>Valider</button><button class="btn" data-act="fe-skip">Passer</button></div>';
   }else if(!I.done){
     h+='<div class="small mute" style="margin-bottom:6px">Boule '+(fe.rolls.length+1)+' : combien de quilles tombées ?</div><div class="pad">';
-    for(let v=0;v<=10;v++){const dis=v>I.ns.standing,last=v===I.ns.standing;h+='<button data-act="fe-roll" data-v="'+v+'"'+(dis?' disabled':'')+(last&&v>0?' class="x"':'')+'>'+(last&&v>0?(I.ns.standing===10?'X':'/'):v)+'</button>';}
+    for(let v=0;v<=10;v++){const dis=v>I.ns.standing,last=v===I.ns.standing;h+='<button data-act="fe-roll" data-v="'+v+'"'+(dis?' disabled':'')+(last&&v>0?' class="x"':'')+'>'+(last&&v>0?(I.ns.fresh?'X':'/'):v)+'</button>';}
     h+='<button class="undo" data-act="fe-back"'+(fe.rolls.length?'':' disabled')+'>↶ Annuler</button></div>';
   }else{
     h+='<button class="btn primary block" data-act="fe-ok">Valider la correction</button>';
@@ -1311,8 +1313,8 @@ function feApply(){
     if(fe.l[j]!==undefined){if(fe.l[j])nl[start+j]=fe.l[j];}
     else if(same&&fe.oldL[j])nl[start+j]=fe.oldL[j];
   }
-  const sb=standingBefore(newR),nr=nextState(newR);
-  Object.keys(nl).forEach(k=>{k=+k;const st=sb[k]===10&&newR[k]<10?10-newR[k]:-1;if(!nl[k]||nl[k].length!==st)delete nl[k];});
+  const sb=standingBefore(newR),FBn=freshBefore(newR),nr=nextState(newR);
+  Object.keys(nl).forEach(k=>{k=+k;const st=FBn[k]&&newR[k]<10?10-newR[k]:-1;if(!nl[k]||nl[k].length!==st)delete nl[k];});
   if(o.bs)o.bs=o.bs.map(x=>({i:x.i<=start?x.i:x.i>=oldEnd?x.i+delta:Math.min(x.i,start+n),b:x.b}));
   o.r=newR;o.l=nl;
   if(fe.k!=='cur'){o.s=score(newR).total;o.e=new Date().toISOString();}
@@ -1622,8 +1624,8 @@ function deckCard(stand,ns){
   const sel=ui.sel.filter(p=>stand.includes(p));
   const row=a=>'<div>'+a.map(p=>stand.includes(p)?'<button class="dpin'+(sel.includes(p)?' on':'')+'" data-act="dpin" data-p="'+p+'">'+p+'</button>':'<span class="dpin gone"></span>').join('')+'</div>';
   const sorted=sel.slice().sort((a,b)=>a-b);
-  const label=sel.length===0?(ns.standing===10?'Strike  X':'Spare  /'):(sel.length===stand.length?'Rien de tombé · 0':'Valider · reste '+sorted.join(' – ')+(ns.standing===10&&isSplit(sorted)?' (split)':''));
-  return'<div class="card deckc" style="padding:8px 12px 6px">'+'<div class="small" style="text-align:center;min-height:20px;line-height:20px">'+(ui.fb?'<b style="color:var(--good);font-size:15px">'+esc(ui.fb)+'</b>':(state.games.length<3?'<span class="mute">'+(ns.standing===10?'Touche les quilles <b>restées debout</b> · rien = strike':'Touche les quilles <b>encore debout</b> · rien = spare')+'</span>':'<span class="mute">Frame '+(ns.frame+1)+' · boule '+(ns.ball+1)+' · score <b style="color:var(--ink)">'+score(state.current.r).total+'</b></span>'))+'</div>'
+  const label=sel.length===0?(ns.fresh?'Strike  X':'Spare  /'):(sel.length===stand.length?'Rien de tombé · 0':'Valider · reste '+sorted.join(' – ')+(ns.fresh&&isSplit(sorted)?' (split)':''));
+  return'<div class="card deckc" style="padding:8px 12px 6px">'+'<div class="small" style="text-align:center;min-height:20px;line-height:20px">'+(ui.fb?'<b style="color:var(--good);font-size:15px">'+esc(ui.fb)+'</b>':(state.games.length<3?'<span class="mute">'+(ns.fresh?'Touche les quilles <b>restées debout</b> · rien = strike':'Touche les quilles <b>encore debout</b> · rien = spare')+'</span>':'<span class="mute">Frame '+(ns.frame+1)+' · boule '+(ns.ball+1)+' · score <b style="color:var(--ink)">'+score(state.current.r).total+'</b></span>'))+'</div>'
     +'<div class="deck">'+row([7,8,9,10])+row([4,5,6])+row([2,3])+row([1])+'</div>'
     +'<div class="actrow"><button class="undoB" data-act="undo" aria-label="Annuler le dernier lancer"'+(state.current.r.length?'':' disabled')+'>↶</button><button class="okbtn" data-act="dok">'+label+'</button></div>'
     +'<div style="text-align:center"><button class="link" data-act="padmode">Saisir par nombre</button></div></div>';
@@ -1656,15 +1658,15 @@ function spareHelper(stand){
   return h+'</div>';
 }
 function liveStats(r){
-  const sb=standingBefore(r),fi=frameIdx(r),ns=nextState(r);let x=0,s=0,o=0;
-  r.forEach((p,k)=>{if(sb[k]===10&&p===10)x++;else if(sb[k]<10&&p===sb[k])s++;});
+  const sb=standingBefore(r),FB=freshBefore(r),fi=frameIdx(r),ns=nextState(r);let x=0,s=0,o=0;
+  r.forEach((p,k)=>{if(FB[k]&&p===10)x++;else if(!FB[k]&&p===sb[k])s++;});
   fi.forEach((ids,f)=>{if(!ids.length)return;const comp=f<9?(ids.length===2||r[ids[0]]===10):ns.done;if(comp&&!frameClosed(r,ids))o++;});
   return{x,s,o};
 }
 function maxPossible(r){const q=r.slice();let n=0;while(!nextState(q).done&&n++<30)q.push(nextState(q).standing);return score(q).total;}
 function rollFeedback(r){
-  const S=standingBefore(r);let n=0;
-  for(let i=r.length-1;i>=0&&r[i]===10&&S[i]===10;i--)n++;
+  const S=freshBefore(r);let n=0;
+  for(let i=r.length-1;i>=0&&r[i]===10&&S[i];i--)n++;
   const m=n===2?'Double !':n===3?'Dinde ! 🦃':n>3?n+' strikes d’affilée !':'';
   if(m){ui.fb=m;clearTimeout(rollFeedback.t);rollFeedback.t=setTimeout(()=>{ui.fb='';if(ui.tab==='game')render();},3000);render();}
 }
@@ -1713,7 +1715,7 @@ function viewGame(){
     h+='<div class="card"><div class="pad">';
     for(let v=0;v<=10;v++){
       const dis=v>ns.standing,last=v===ns.standing;
-      h+='<button data-act="roll" data-v="'+v+'"'+(dis?' disabled':'')+(last&&v>0?' class="x"':'')+'>'+(last&&v>0?(ns.standing===10?'X':'/'):v)+'</button>';
+      h+='<button data-act="roll" data-v="'+v+'"'+(dis?' disabled':'')+(last&&v>0?' class="x"':'')+'>'+(last&&v>0?(ns.fresh?'X':'/'):v)+'</button>';
     }
     h+='<button class="undo" data-act="undo"'+(r.length?'':' disabled')+'>↶ Annuler</button></div>'
       +'<div class="small mute" style="margin-top:8px">Touche le nombre de quilles tombées avec cette boule.</div>'+(ui.pad?'<div style="text-align:center"><button class="link" data-act="padmode">Saisir avec les quilles</button></div>':'')+'</div>';
