@@ -1902,8 +1902,9 @@ function barRow(label,a,c){
 function demoBar(){
   return ui.demo?'<div class="card demo"><b>Compte démo</b><div class="small mute">Compte fictif, séparé de tes joueurs : 100 parties (entraînement, ligue, tournoi) et 14 lancers analysés. Tes vraies données ne sont pas touchées.</div><div style="margin-top:8px"><button class="pbtn sm" data-act="demo-off">Quitter le compte démo</button></div></div>':'';
 }
+const DEMO=false; /* compte démo masqué pour l'instant : passer à true pour le réactiver */
 function demoLink(){
-  return ui.demo?'':'<div style="text-align:center"><button class="link" data-act="demo-on">Essayer le compte démo</button></div>';
+  return(ui.demo||!DEMO)?'':'<div style="text-align:center"><button class="link" data-act="demo-on">Essayer le compte démo</button></div>';
 }
 const tileH=(v,l)=>'<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>';
 function dayLbl(d){const t=new Date(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1);}
@@ -2920,6 +2921,7 @@ document.addEventListener('click',e=>{
   }else if(act==='export'){
     try{navigator.clipboard.writeText(JSON.stringify(state)).then(()=>toast('Données copiées'),()=>toast('Copie impossible ici'));}catch(err){toast('Copie impossible ici');}
   }else if(act==='demo-on'||act==='demo-off'){
+    if(act==='demo-on'&&!DEMO)return;
     ui.demo=act==='demo-on';ui.dw='m';ui.gv=null;ui.aiText='';ui.aiThrow='';ui.delId=null;render();window.scrollTo(0,0);
   }else if(act==='reset-view'){
     ui.demo=false;ui.pm=false;ui.gv=null;ui.pend=null;goTab('home');
