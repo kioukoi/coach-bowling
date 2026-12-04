@@ -26,6 +26,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute)
 .btn.p{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 8px 20px rgba(31,94,255,.28)}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 16px;font:600 14px system-ui,sans-serif}
 .chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pbtn{border:0;background:var(--soft);color:var(--blue);font:700 13.5px system-ui,sans-serif;border-radius:999px;padding:8px 13px}.pbtn.g{background:var(--chip);color:var(--ink)}.pbtn.d{background:none;color:var(--warn);box-shadow:inset 0 0 0 1.5px var(--warn)}
 .addb{border:0;background:var(--soft);color:var(--blue);font:700 13px system-ui,sans-serif;border-radius:999px;padding:8px 13px}
 .tag{display:inline-block;font:700 11px/1.5 system-ui,sans-serif;border-radius:6px;padding:0 6px;background:var(--soft);color:var(--blue)}
 .tag.m{background:var(--amber);color:#3a2500}.tag.s{background:var(--chip);color:var(--mute)}
@@ -42,7 +43,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
 </head>
 <body>
 <main>
-  <div class="cover"><img src="icon.svg" alt="Icône Coach Bowling"><div><h1>Coach Bowling</h1><p>Charte graphique « Bleu piste » · version 1 · décembre 2026</p></div></div>
+  <div class="cover"><img src="icon.svg" alt="Icône Coach Bowling"><div><h1>Coach Bowling</h1><p>Charte graphique « Bleu piste » · version 1.1 · décembre 2026</p></div></div>
 
   <h2>Idée</h2>
   <div class="card">Un bleu franc et énergique, comme l’éclairage d’une piste en soirée, posé sur des fonds clairs et calmes. Le bleu sert à agir (boutons, sélection) ; le bleu nuit donne de la profondeur (bandeaux, schémas) ; l’ambre est réservé aux moments forts (record, boule principale, dinde).</div>
@@ -88,6 +89,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
   <h2>Composants</h2>
   <div class="card">
     <div class="row"><button class="btn p">Enregistrer</button><button class="btn">Annuler</button><span class="chip on">Kevin</span><span class="chip">Papa</span><span class="addb">+ Ajouter</span></div>
+    <div class="row" style="margin-top:12px"><span class="pbtn">Changer</span><span class="pbtn g">Saisir par nombre</span><span class="pbtn d">Abandonner la partie</span></div>
     <div class="row" style="margin-top:12px"><span class="bchip on"><i class="bsw" style="--bc:#1f5eff"></i><span><b>Hammer Black Widow 3.0</b><small>Strike · 15 lb</small></span></span><span class="bchip"><i class="bsw" style="--bc:#d62839"></i><span><b>Boule plastique</b><small>Spare · 14 lb</small></span></span></div>
     <div class="row" style="margin-top:12px"><span class="tag m">★ Principale</span><span class="tag">Strike</span><span class="tag s">Spare</span></div>
   </div>
@@ -95,6 +97,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
   <h2>Règles</h2>
   <div class="card"><table>
     <tr><td>Bleu</td><td>Un seul bouton bleu plein par écran (l’action principale). Les autres boutons sont blancs avec un trait.</td></tr>
+    <tr><td>Actions secondaires</td><td>Boutons pilule : bleu clair (modifier, changer), gris (afficher, fermer), contour orange pour ce qui efface. Pas de lien souligné.</td></tr>
     <tr><td>Ambre</td><td>Rare : boule principale, record, série de strikes. Jamais pour un bouton.</td></tr>
     <tr><td>Formes</td><td>Cartes arrondies à 16 px, boutons à 12 px, puces en pilule. Ombres très légères en mode clair, aucune en sombre.</td></tr>
     <tr><td>Icônes</td><td>Pictos au trait de 2 px (comme la barre du bas). Émojis réservés aux célébrations (🏆, 🦃).</td></tr>
