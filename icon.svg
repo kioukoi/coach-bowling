@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b7bff"/><stop offset=".55" stop-color="#1f5eff"/><stop offset="1" stop-color="#0b1e4a"/></linearGradient>
+    <radialGradient id="ball" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#9cc3ff"/><stop offset=".5" stop-color="#2f6bff"/><stop offset="1" stop-color="#0b1e4a"/></radialGradient>
+    <radialGradient id="glow" cx=".85" cy=".1" r=".7"><stop offset="0" stop-color="#5cc8ff" stop-opacity=".55"/><stop offset="1" stop-color="#5cc8ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <!-- quille -->
+  <path d="M338 92c25 0 40 20 40 44 0 21-10 34-17 46-7 13-4 28 9 52 18 33 29 66 29 105 0 44-17 80-31 95h-60c-14-15-31-51-31-95 0-39 11-72 29-105 13-24 16-39 9-52-7-12-17-25-17-46 0-24 15-44 40-44z" fill="#fff"/>
+  <path d="M309 196h58M302 214h72" stroke="#ff5a4a" stroke-width="10" stroke-linecap="round"/>
+  <!-- boule -->
+  <circle cx="200" cy="330" r="124" fill="#0b1e4a" opacity=".35"/>
+  <circle cx="196" cy="322" r="120" fill="url(#ball)" stroke="#fff" stroke-width="12"/>
+  <circle cx="160" cy="268" r="17" fill="#0b1e4a"/>
+  <circle cx="208" cy="262" r="17" fill="#0b1e4a"/>
+  <circle cx="190" cy="322" r="21" fill="#0b1e4a"/>
+</svg>

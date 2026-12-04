@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charte graphique · Coach Bowling</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--blue:#1f5eff;--navy:#0b1e4a;--night:#070e1e;--sky:#5cc8ff;--amber:#ffb547;--bg:#f3f6fb;--card:#fff;--ink:#0e1b36;--mute:#5a6a86;--line:#dfe6f1;--chip:#eaf0fb;--soft:#e3ebff;--good:#15803d;--warn:#c2410c;--bad:#d32f2f;
+  --hero:radial-gradient(120% 90% at 90% 0%,rgba(92,200,255,.45) 0%,rgba(92,200,255,0) 55%),linear-gradient(155deg,#1f5eff 0%,#0b1e4a 70%)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+.cover{border-radius:24px;background:var(--hero);color:#fff;padding:28px 24px;display:flex;align-items:center;gap:18px;box-shadow:0 14px 34px rgba(11,30,74,.3)}
+.cover img{width:76px;height:76px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.cover h1{margin:0;font-size:30px;letter-spacing:-.8px;line-height:1.1}
+.cover p{margin:4px 0 0;opacity:.85}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin:30px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(14,27,54,.06),0 4px 14px rgba(14,27,54,.05)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.sw i{display:block;height:68px}
+.sw div{padding:8px 10px;font-size:13px}.sw b{display:block;font-size:14px}.sw code{color:var(--mute);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:700 16px system-ui,sans-serif;height:48px;padding:0 18px}
+.btn.p{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 8px 20px rgba(31,94,255,.28)}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 16px;font:600 14px system-ui,sans-serif}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.addb{border:0;background:var(--soft);color:var(--blue);font:700 13px system-ui,sans-serif;border-radius:999px;padding:8px 13px}
+.tag{display:inline-block;font:700 11px/1.5 system-ui,sans-serif;border-radius:6px;padding:0 6px;background:var(--soft);color:var(--blue)}
+.tag.m{background:var(--amber);color:#3a2500}.tag.s{background:var(--chip);color:var(--mute)}
+.bchip{display:inline-flex;align-items:center;gap:9px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:7px 12px 7px 8px}
+.bchip.on{border-color:var(--blue);background:var(--soft);box-shadow:0 0 0 1px var(--blue)}
+.bchip b{display:block;font-size:14px}.bchip small{display:block;font-size:12px;color:var(--mute)}
+.bsw{display:inline-block;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.8) 0,rgba(255,255,255,0) 36%),var(--bc);box-shadow:inset 0 -3px 6px rgba(0,0,0,.28)}
+.type p{margin:6px 0}
+.dark{background:var(--night);color:#e7eefb;border-color:#1f2d4a}
+.dark .sw{background:#0f1a31;border-color:#1f2d4a}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700;width:34%}
+ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+  <div class="cover"><img src="icon.svg" alt="Icône Coach Bowling"><div><h1>Coach Bowling</h1><p>Charte graphique « Bleu piste » · version 1 · décembre 2026</p></div></div>
+
+  <h2>Idée</h2>
+  <div class="card">Un bleu franc et énergique, comme l’éclairage d’une piste en soirée, posé sur des fonds clairs et calmes. Le bleu sert à agir (boutons, sélection) ; le bleu nuit donne de la profondeur (bandeaux, schémas) ; l’ambre est réservé aux moments forts (record, boule principale, dinde).</div>
+
+  <h2>Couleurs principales</h2>
+  <div class="grid">
+    <div class="sw"><i style="background:#1f5eff"></i><div><b>Bleu Coach</b><code>#1F5EFF</code><br>Actions, sélection, liens</div></div>
+    <div class="sw"><i style="background:#0b1e4a"></i><div><b>Bleu nuit</b><code>#0B1E4A</code><br>Bandeaux, dégradés</div></div>
+    <div class="sw"><i style="background:#5cc8ff"></i><div><b>Bleu glace</b><code>#5CC8FF</code><br>Reflets sur fond sombre</div></div>
+    <div class="sw"><i style="background:#ffb547"></i><div><b>Ambre strike</b><code>#FFB547</code><br>Records, boule principale</div></div>
+    <div class="sw"><i style="background:var(--hero)"></i><div><b>Dégradé piste</b><code>bleu → nuit</code><br>Accueil, profil</div></div>
+  </div>
+
+  <h2>Neutres et signaux</h2>
+  <div class="grid">
+    <div class="sw"><i style="background:#f3f6fb"></i><div><b>Fond</b><code>#F3F6FB</code></div></div>
+    <div class="sw"><i style="background:#0e1b36"></i><div><b>Encre</b><code>#0E1B36</code> texte</div></div>
+    <div class="sw"><i style="background:#5a6a86"></i><div><b>Gris ardoise</b><code>#5A6A86</code> texte secondaire</div></div>
+    <div class="sw"><i style="background:#dfe6f1"></i><div><b>Trait</b><code>#DFE6F1</code> bordures</div></div>
+    <div class="sw"><i style="background:#15803d"></i><div><b>Réussite</b><code>#15803D</code></div></div>
+    <div class="sw"><i style="background:#c2410c"></i><div><b>Attention</b><code>#C2410C</code></div></div>
+    <div class="sw"><i style="background:#d32f2f"></i><div><b>Split</b><code>#D32F2F</code> cercle rouge</div></div>
+  </div>
+
+  <h2>Mode sombre</h2>
+  <div class="card dark"><div class="grid">
+    <div class="sw"><i style="background:#070e1e"></i><div><b>Fond</b><code>#070E1E</code></div></div>
+    <div class="sw"><i style="background:#0f1a31"></i><div><b>Carte</b><code>#0F1A31</code></div></div>
+    <div class="sw"><i style="background:#6b9bff"></i><div><b>Bleu Coach clair</b><code>#6B9BFF</code></div></div>
+    <div class="sw"><i style="background:#e7eefb"></i><div><b>Texte</b><code>#E7EEFB</code></div></div>
+  </div></div>
+
+  <h2>Typographie</h2>
+  <div class="card type">
+    <p style="font-size:64px;font-weight:800;letter-spacing:-3px;line-height:1">171</p><p class="mute" style="color:var(--mute);font-size:13px;margin-top:0">Grand chiffre · 64–72 px · extra-gras · chiffres à chasse fixe</p>
+    <p style="font-size:21px;font-weight:800;letter-spacing:-.4px">Titre d’écran · 19–21 px · extra-gras</p>
+    <p style="font-size:17px;font-weight:750">Titre de carte · 17 px · gras</p>
+    <p>Texte courant · 16 px · police du téléphone (San Francisco sur iPhone, Roboto sur Android) : rien à charger, l’appli marche hors connexion au bowling.</p>
+    <p style="font-size:13px;color:var(--mute)">Texte secondaire · 13 px · gris ardoise</p>
+    <p style="font-size:12.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--mute);font-weight:750">Intertitre de section · 12,5 px · capitales</p>
+  </div>
+
+  <h2>Composants</h2>
+  <div class="card">
+    <div class="row"><button class="btn p">Enregistrer</button><button class="btn">Annuler</button><span class="chip on">Kevin</span><span class="chip">Papa</span><span class="addb">+ Ajouter</span></div>
+    <div class="row" style="margin-top:12px"><span class="bchip on"><i class="bsw" style="--bc:#1f5eff"></i><span><b>Hammer Black Widow 3.0</b><small>Strike · 15 lb</small></span></span><span class="bchip"><i class="bsw" style="--bc:#d62839"></i><span><b>Boule plastique</b><small>Spare · 14 lb</small></span></span></div>
+    <div class="row" style="margin-top:12px"><span class="tag m">★ Principale</span><span class="tag">Strike</span><span class="tag s">Spare</span></div>
+  </div>
+
+  <h2>Règles</h2>
+  <div class="card"><table>
+    <tr><td>Bleu</td><td>Un seul bouton bleu plein par écran (l’action principale). Les autres boutons sont blancs avec un trait.</td></tr>
+    <tr><td>Ambre</td><td>Rare : boule principale, record, série de strikes. Jamais pour un bouton.</td></tr>
+    <tr><td>Formes</td><td>Cartes arrondies à 16 px, boutons à 12 px, puces en pilule. Ombres très légères en mode clair, aucune en sombre.</td></tr>
+    <tr><td>Icônes</td><td>Pictos au trait de 2 px (comme la barre du bas). Émojis réservés aux célébrations (🏆, 🦃).</td></tr>
+    <tr><td>Boules</td><td>Chaque boule de l’arsenal a sa couleur : on la reconnaît d’un coup d’œil dans la saisie.</td></tr>
+    <tr><td>Contraste</td><td>Texte bleu ou blanc sur bleu : au moins 4,5:1 (vérifié : blanc sur #1F5EFF = 5,1:1).</td></tr>
+    <tr><td>Mots</td><td>Tutoiement, phrases courtes, unités du joueur : lattes, km/h (mph), livres (kg).</td></tr>
+  </table></div>
+</main>
+</body>
+</html>
