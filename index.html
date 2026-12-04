@@ -94,6 +94,7 @@ nav button.on svg{background:var(--accent-soft)}
 .pins div{gap:22px}
 .deck .dpin,.pins .pin{width:44px;height:44px}
 .actrow{display:flex;gap:8px}
+.deckc.nost{position:relative;bottom:auto}
 .deckc{position:sticky;bottom:calc(var(--navh,66px) + 6px);z-index:5;box-shadow:0 -8px 16px rgba(0,0,0,.10)}
 .okbtn{flex:1;min-width:0;height:58px;border-radius:16px;border:0;background:var(--accent);color:var(--accent-ink);font:800 20px system-ui,sans-serif;cursor:pointer;box-shadow:var(--shadow-accent)}
 .undoB{flex:none;width:64px;height:58px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 26px system-ui,sans-serif;cursor:pointer}.undoB:disabled{opacity:.35}
@@ -255,6 +256,14 @@ select,input[type=number]{border:1px solid var(--line);border-radius:10px;backgr
 .qrbox{background:#fff;border-radius:14px;padding:8px;margin:10px auto 6px;max-width:250px}
 .qrbox svg{width:100%;height:auto;display:block}
 .lnav button .ic{margin-right:2px}
+.adv{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 0;padding:8px 8px 8px 12px;border-radius:12px;background:var(--accent-soft);font-size:13.5px;line-height:1.35}
+.adv .t{flex:1;min-width:0}.adv .t .ic{vertical-align:-3px;margin-right:4px;color:var(--accent)}.adv .t b{font-weight:750}.adv .t small{display:block;color:var(--mute);font-size:12.5px;margin-top:1px}
+.lnk{border:0;background:none;color:var(--accent);font:700 12.5px system-ui,sans-serif;padding:4px 0;cursor:pointer}
+.adv.ok .lnk{font-size:13.5px}
+.adv.ok{background:none;padding:2px 0 0;color:var(--good);font-weight:650}
+.advp{margin:8px 0 2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.advb{display:flex;align-items:center;gap:10px;padding:6px 0}.advb .t{flex:1;min-width:0}.advb b{display:block;font-size:14px}.advb small{display:block;font-size:12.5px;color:var(--mute)}
+.bchip .rec{display:inline-block;font:800 10px/1.5 system-ui,sans-serif;background:var(--amber);color:#3a2500;border-radius:5px;padding:0 4px;margin-left:4px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -407,7 +416,7 @@ function analyze(games){
   });
   return A;
 }
-const CTXL={c:'Centre',b:'Boule',o:'Piste',q:'Quilles'};
+const CTXL={c:'Centre',b:'Boule',o:'Quantité d’huile',q:'Quilles'};
 function wLbl(w){w=+w;return w?w+' lb ('+(w*0.45359237).toFixed(1).replace('.',',')+' kg)':'';}
 function ctxOf(){return state.settings.ctx||(state.settings.ctx={});}
 function ctxKnown(k){const m={};(state.games||[]).forEach(g=>{if(g.ctx&&g.ctx[k])m[g.ctx[k]]=1;if(k==='b')(g.bs||[]).forEach(x=>{if(x.b)m[x.b]=1;});});return Object.keys(m);}
@@ -456,19 +465,28 @@ function ctxCardStats(games){
     const g=ctxGroups(games,k).filter(x=>x.c>=2);
     if(g.length>=2)rows+='<div class="sumh">'+CTXL[k]+'</div>'+g.map(x=>'<div class="lab"><span>'+esc(x.n)+' <span class="mute small">· '+x.c+' parties</span></span><b>'+x.avg+'</b></div>').join('');
   });
+  const LC={},LCL={court:'Huile courte (35 pi et moins)',moyen:'Huile moyenne (36 à 42 pi)',long:'Huile longue (43 pi et plus)'};
+  games.forEach(g=>{const k=lenClass(g.ctx&&g.ctx.pl);if(k)(LC[k]=LC[k]||[]).push(g.s);});
+  const lcs=['court','moyen','long'].filter(k=>LC[k]&&LC[k].length>=2);
+  if(lcs.length>=2)rows+='<div class="sumh">Longueur d’huile</div>'+lcs.map(k=>'<div class="lab"><span>'+LCL[k]+' <span class="mute small">· '+LC[k].length+' parties</span></span><b>'+Math.round(mean(LC[k]))+'</b></div>').join('');
   const bs=ballStats(games);
   if(bs.length)rows+='<div class="sumh">Boule, lancer par lancer</div>'+bs.map(o=>'<div class="lab"><span>'+esc(o.n)+' <span class="mute small">· '+o.f+' premières boules'+(o.a>=5?' · spares '+Math.round(o.c/o.a*100)+' %':'')+'</span></span><b>'+nf(o.p/o.f)+'</b></div>').join('')+'<div class="small mute">Moyenne de quilles à la première boule, selon la boule en main à chaque lancer.</div>';
   return rows?'<div class="card"><h2>Selon le contexte</h2>'+rows+'<div class="small mute" style="margin-top:8px">Moyenne par centre, boule et état de piste (2 parties minimum). À lire avec prudence : peu de parties, beaucoup de facteurs.</div></div>':'';
 }
 function ctxRow(){
-  const x=ctxOf(),open=ui.ctxOpen,OIL={Sec:'sèche',Normal:'normale','Huilé':'huilée'},sub=[x.o?'piste '+(OIL[x.o]||x.o.toLowerCase()):'',x.q?'quilles '+x.q.toLowerCase():''].filter(Boolean).join(' · ');
-  let h='<div class="rowh"><span class="ibox">'+ic('pin',18)+'</span><span class="v"><b>'+(x.c?esc(x.c):'<span class="mute">Non précisé</span>')+'</b><small>'+esc(sub||'Piste et quilles : facultatif')+'</small></span><button class="pbtn'+(open?' ghost':'')+'" data-act="ctx-toggle">'+(open?'Fermer':'Modifier')+'</button></div>';
+  const x=ctxOf(),open=ui.ctxOpen,sub=[patLabel(x),x.o?OILV[x.o]:'',x.q?'quilles '+x.q.toLowerCase():''].filter(Boolean).join(' · ');
+  let h='<div class="rowh"><span class="ibox">'+ic('pin',18)+'</span><span class="v"><b>'+(x.c?esc(x.c):'<span class="mute">Non précisé</span>')+'</b><small>'+esc(sub||'Huilage et quilles : facultatif')+'</small></span><button class="pbtn'+(open?' ghost':'')+'" data-act="ctx-toggle">'+(open?'Fermer':'Modifier')+'</button></div>';
   if(open){
     h+='<input class="txt" id="ctxc" style="margin-top:8px" placeholder="Centre de bowling (tape une ville ou un nom)" maxlength="60" autocomplete="off" value="'+esc(x.c||'')+'"><div id="sugc"></div>'
       +'<button class="pbtn ghost sm" data-act="map-open" data-b="game">'+ic('pin',15)+' Choisir sur la carte</button>'
-      +'<div class="fl">État de la piste</div><div class="seg sm" style="display:flex;width:100%">'+['Sec','Normal','Huilé'].map(o=>'<button style="flex:1" data-act="oil" data-o="'+o+'" class="'+(x.o===o?'on':'')+'">'+o+'</button>').join('')+'</div>'
+      +'<div class="fl">Huilage</div><select id="ctxpat" style="width:100%"><option value="">Je ne sais pas</option><option value="M"'+(x.pn==='M'?' selected':'')+'>Huilage maison du centre</option>'
+        +'<optgroup label="PBA">'+PATS.filter(p=>p[0].startsWith('pba')).map(p=>'<option value="'+p[0]+'"'+(x.pn===p[0]?' selected':'')+'>'+p[1]+' · '+p[2]+' pi</option>').join('')+'</optgroup>'
+        +'<optgroup label="World Bowling">'+PATS.filter(p=>p[0].startsWith('wb')).map(p=>'<option value="'+p[0]+'"'+(x.pn===p[0]?' selected':'')+'>'+p[1]+' · '+p[2]+' pi</option>').join('')+'</optgroup>'
+        +'<option value="X"'+(x.pn==='X'?' selected':'')+'>Autre (je connais la longueur)</option></select>'
+      +(x.pn?'<div class="fl">Longueur d’huile</div><select id="ctxpl" style="width:100%"><option value="">Je ne sais pas</option>'+Array.from({length:25},(_,i)=>30+i).map(l=>'<option value="'+l+'"'+(+x.pl===l?' selected':'')+'>'+l+' pieds ('+nf(l*0.3048,1)+' m)'+(l<=35?' · court':l>=43?' · long':'')+'</option>').join('')+'</select>':'')
+      +'<div class="fl">Quantité d’huile</div><div class="seg sm" style="display:flex;width:100%">'+[['Sec','Peu'],['Normal','Normale'],['Huilé','Beaucoup']].map(([o,l])=>'<button style="flex:1" data-act="oil" data-o="'+o+'" class="'+(x.o===o?'on':'')+'">'+l+'</button>').join('')+'</div>'
       +'<div class="fl">Quilles</div><div class="seg sm" style="display:flex;width:100%">'+[['Libres','Libres'],['À ficelle','À ficelle']].map(o=>'<button style="flex:1" data-act="qtype" data-o="'+o[0]+'" class="'+(x.q===o[0]?'on':'')+'">'+o[1]+'</button>').join('')+'</div>'
-      +'<div class="small mute" style="margin-top:8px">Tu ne sais pas pour la piste ou les quilles ? Laisse vide : tes stats n’en tiennent pas compte.</div>';
+      +'<div class="small mute" style="margin-top:8px">Tu ne sais pas ? Laisse vide. L’huilage maison se demande à l’accueil ; en tournoi, la fiche d’huilage est en général affichée.</div>';
   }
   return h;
 }
@@ -1339,7 +1357,7 @@ function gameDetail(g){
   const dt=new Date(g.d);
   const when=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' · '+dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   let h='<div class="row2" style="margin:6px 0"><button class="btn" data-act="gback">'+ic('back',18)+' Stats</button><button class="btn" data-act="gnav" data-n="-1"'+(idx>0?'':' disabled')+'>◀</button><button class="btn" data-act="gnav" data-n="1"'+(idx>=0&&idx<arr.length-1?'':' disabled')+'>▶</button></div>';
-  h+='<div class="card"><h2>Partie du '+esc(when)+'</h2>'+((g.m&&g.m!=='E')||g.ctx||(g.bs&&g.bs.length)?'<div class="small mute" style="margin:-4px 0 8px">'+[(g.m&&g.m!=='E')?MODES[g.m]+(g.ev?' · '+esc(g.ev):''):'',g.ctx?[g.ctx.c,(g.bs&&g.bs.length)?gameBalls(g).join(' → '):g.ctx.b,wLbl(g.ctx.w),g.ctx.o,g.ctx.q].filter(Boolean).map(esc).join(' · '):(g.bs&&g.bs.length?gameBalls(g).map(esc).join(' → '):'')].filter(Boolean).join('<br>')+'</div>':'')+boardHTML(r,-1,l,ui.demo?null:g.id)+'<div class="total"><span class="mute">Score final</span><b>'+sc.total+'</b></div>'+(ui.demo?'':'<div class="small mute" style="margin-top:6px">Une erreur ? Touche la frame à corriger.</div>')+'</div>';
+  h+='<div class="card"><h2>Partie du '+esc(when)+'</h2>'+((g.m&&g.m!=='E')||g.ctx||(g.bs&&g.bs.length)?'<div class="small mute" style="margin:-4px 0 8px">'+[(g.m&&g.m!=='E')?MODES[g.m]+(g.ev?' · '+esc(g.ev):''):'',g.ctx?[g.ctx.c,(g.bs&&g.bs.length)?gameBalls(g).join(' → '):g.ctx.b,wLbl(g.ctx.w),patLabel(g.ctx),g.ctx.o?OILV[g.ctx.o]:'',g.ctx.q].filter(Boolean).map(esc).join(' · '):(g.bs&&g.bs.length?gameBalls(g).map(esc).join(' → '):'')].filter(Boolean).join('<br>')+'</div>':'')+boardHTML(r,-1,l,ui.demo?null:g.id)+'<div class="total"><span class="mute">Score final</span><b>'+sc.total+'</b></div>'+(ui.demo?'':'<div class="small mute" style="margin-top:6px">Une erreur ? Touche la frame à corriger.</div>')+'</div>';
   if(ui.fe&&ui.fe.k===g.id)h+=feCard();
   if(!ui.demo)h+=gEditCard(g);
   h+='<div class="tiles"><div class="tile"><b>'+st+'</b><span>Strikes</span></div><div class="tile"><b>'+sp+'/'+(sp+op)+'</b><span>Spares réussis</span></div><div class="tile"><b>'+fo+'</b><span>Frames ouvertes</span></div></div>';
@@ -1437,6 +1455,7 @@ function gEditCard(g){
     +'<div class="seg" style="display:flex;width:100%;margin-bottom:8px">'+['E','L','T'].map(k=>'<button style="flex:1;padding:9px 2px" data-act="gm-mode" data-m="'+k+'" class="'+(m===k?'on':'')+'">'+MODES[k]+'</button>').join('')+'</div>'
     +(m!=='E'?'<input class="txt" id="gev" placeholder="'+(m==='L'?'Nom de la ligue':'Nom du tournoi')+'" value="'+esc(g.ev||'')+'" maxlength="30">':'')
     +'<div class="small mute" style="margin:6px 0 4px">Centre de bowling</div><input class="txt" id="gctxc" list="gbowl" placeholder="Ville ou nom du bowling" value="'+esc(x.c||'')+'" maxlength="60" autocomplete="off"><datalist id="gbowl">'+cs.map(v=>'<option value="'+esc(v)+'">').join('')+'</datalist>'
+    +'<div class="small mute" style="margin:6px 0 4px">Huilage</div><div class="row2"><select id="gpat" style="flex:2;min-width:0"><option value="">Non précisé</option><option value="M"'+(x.pn==='M'?' selected':'')+'>Maison</option>'+PATS.map(p=>'<option value="'+p[0]+'"'+(x.pn===p[0]?' selected':'')+'>'+p[1]+'</option>').join('')+'<option value="X"'+(x.pn==='X'?' selected':'')+'>Autre</option></select><select id="gpl" style="flex:1;min-width:0"><option value="">— pi</option>'+Array.from({length:25},(_,i)=>30+i).map(l=>'<option value="'+l+'"'+(+x.pl===l?' selected':'')+'>'+l+' pi</option>').join('')+'</select></div>'
     +'<div class="small mute" style="margin:6px 0 4px">Poids de la boule</div><select id="gctxw" style="width:100%"><option value="">Non précisé</option>'+[8,9,10,11,12,13,14,15,16].map(w=>'<option value="'+w+'"'+(+x.w===w?' selected':'')+'>'+wLbl(w)+'</option>').join('')+'</select>'
     +gBallsCard(g)
     +'<div class="small mute" style="margin-top:8px">Les changements sont enregistrés tout de suite et tes stats sont recalculées.</div></div>';
@@ -1737,7 +1756,7 @@ function deckCard(stand,ns){
   const row=a=>'<div>'+a.map(p=>stand.includes(p)?'<button class="dpin'+(sel.includes(p)?' on':'')+'" data-act="dpin" data-p="'+p+'">'+p+'</button>':'<span class="dpin gone"></span>').join('')+'</div>';
   const sorted=sel.slice().sort((a,b)=>a-b);
   const label=sel.length===0?(ns.fresh?'Strike  X':'Spare  /'):(sel.length===stand.length?'Rien de tombé · 0':'Valider · reste '+sorted.join(' – ')+(ns.fresh&&isSplit(sorted)?' (split)':''));
-  return'<div class="card deckc" style="padding:8px 12px 6px">'+'<div class="small" style="text-align:center;min-height:20px;line-height:20px">'+(ui.fb?'<b style="color:var(--good);font-size:15px">'+esc(ui.fb)+'</b>':(state.games.length<3?'<span class="mute">'+(ns.fresh?'Touche les quilles <b>restées debout</b> · rien = strike':'Touche les quilles <b>encore debout</b> · rien = spare')+'</span>':'<span class="mute">Frame '+(ns.frame+1)+' · boule '+(ns.ball+1)+' · score <b style="color:var(--ink)">'+score(state.current.r).total+'</b></span>'))+'</div>'
+  return'<div class="card deckc'+((!state.current.r.length&&(ui.ctxOpen||ui.advWhy||ui.bpOpen))?' nost':'')+'" style="padding:8px 12px 6px">'+'<div class="small" style="text-align:center;min-height:20px;line-height:20px">'+(ui.fb?'<b style="color:var(--good);font-size:15px">'+esc(ui.fb)+'</b>':(state.games.length<3?'<span class="mute">'+(ns.fresh?'Touche les quilles <b>restées debout</b> · rien = strike':'Touche les quilles <b>encore debout</b> · rien = spare')+'</span>':'<span class="mute">Frame '+(ns.frame+1)+' · boule '+(ns.ball+1)+' · score <b style="color:var(--ink)">'+score(state.current.r).total+'</b></span>'))+'</div>'
     +'<div class="deck">'+row([7,8,9,10])+row([4,5,6])+row([2,3])+row([1])+'</div>'
     +'<div class="actrow"><button class="undoB" data-act="undo" aria-label="Annuler le dernier lancer"'+(state.current.r.length?'':' disabled')+'>↶</button><button class="okbtn" data-act="dok">'+label+'</button></div>'
     +'<div class="deckft" style="margin-top:6px"><button class="pbtn ghost sm" data-act="padmode">Saisir par nombre</button>'+spareQuick(ns)+'</div></div>';
@@ -1789,7 +1808,7 @@ function rollFeedback(r){
 }
 function sessionStrip(){
   const m=state.settings.mode||'E',x=ctxOf(),ev=evName(m).trim(),b=curBall();
-  const parts=[MODES[m]+(m!=='E'&&ev?' · '+ev:''),x.c,b,x.w?x.w+' lb':'',x.o,x.q].filter(Boolean).map(esc);
+  const parts=[MODES[m]+(m!=='E'&&ev?' · '+ev:''),x.c,b,x.w?x.w+' lb':'',patLabel(x),x.o?OILV[x.o]:'',x.q].filter(Boolean).map(esc);
   return'<div class="card strip"><span class="small sum"><b>'+esc(activeName())+'</b> · '+parts.join(' · ')+'</span><button class="pbtn sm" data-act="chg-toggle">'+ic('swap',14)+' Boule</button><button class="pbtn ghost sm" data-act="hdr-toggle">Régler</button></div>'+(ui.chg?chgCard():'');
 }
 function recapCard(){
@@ -2614,12 +2633,12 @@ function syncArDraft(){
   if(n!==null)d.n=n;if(no!==null)d.note=no;if(w!==null)d.w=+w||'';if(cv!==null)d.cv=cv;
 }
 /* choix de la boule dans l’onglet Partie */
-function ballChip(b,on){return'<button class="bchip'+(on?' on':'')+'" data-act="b-pick" data-id="'+esc(b.id)+'" aria-pressed="'+(on?'true':'false')+'">'+ballSw(b,'s')+'<span><b>'+esc(b.n)+'</b><small>'+[b.r==='s'?'Spare':'Strike',b.w?b.w+' lb':''].filter(Boolean).join(' · ')+'</small></span></button>';}
+function ballChip(b,on,rec){return'<button class="bchip'+(on?' on':'')+'" data-act="b-pick" data-id="'+esc(b.id)+'" aria-pressed="'+(on?'true':'false')+'">'+ballSw(b,'s')+'<span><b>'+esc(b.n)+(rec?'<i class="rec">CONSEIL</i>':'')+'</b><small>'+[b.r==='s'?'Spare':'Strike',b.w?b.w+' lb':''].filter(Boolean).join(' · ')+'</small></span></button>';}
 function ballRowPre(){
-  const B=arBalls(),cur=curBall(),x=ctxOf(),a=B.find(b=>b.n===cur),other=!B.length||ui.bOther||(!!cur&&!a);
-  if(cur&&!ui.bpOpen)return'<div class="rowh">'+ballSw(a||null)+'<span class="v"><b>'+esc(cur)+'</b><small>'+[a?(a.r==='s'?'Boule de spare':'Boule de strike'):'Hors arsenal',x.w?x.w+' lb':''].filter(Boolean).join(' · ')+'</small></span><button class="pbtn" data-act="bp-open">Changer</button></div>';
+  const B=arBalls(),cur=curBall(),x=ctxOf(),a=B.find(b=>b.n===cur),other=!B.length||ui.bOther||(!!cur&&!a),A=ballAdvice(),rid=A&&A.pick?A.pick.id:null;
+  if(cur&&!ui.bpOpen)return'<div class="rowh">'+ballSw(a||null)+'<span class="v"><b>'+esc(cur)+'</b><small>'+[a?(a.r==='s'?'Boule de spare':'Boule de strike'):'Hors arsenal',x.w?x.w+' lb':''].filter(Boolean).join(' · ')+'</small></span><button class="pbtn" data-act="bp-open">Changer</button></div>'+advLine(A,cur);
   let h='<div class="rowh"><span class="v"><b>'+(B.length?'Quelle boule ?':'Boule')+'</b><small>'+(B.length?'Touche ta boule de départ':'Pas encore d’arsenal')+'</small></span>'+(cur?'<button class="pbtn ghost" data-act="bp-open">Fermer</button>':'<button class="pbtn" data-act="ar-goto">'+(B.length?'Mon arsenal':'Créer mon arsenal')+'</button>')+'</div>';
-  if(B.length)h+='<div class="bpick" style="margin-top:6px">'+B.map(b=>ballChip(b,b.n===cur)).join('')+'<button class="bchip other'+(other?' on':'')+'" data-act="b-other">Autre…</button></div>';
+  if(B.length)h+='<div class="bpick" style="margin-top:6px">'+B.map(b=>ballChip(b,b.n===cur,b.id===rid)).join('')+'<button class="bchip other'+(other?' on':'')+'" data-act="b-other">Autre…</button></div>';
   if(other){
     h+='<input class="txt" id="ctxb" style="margin-top:8px" placeholder="Nom de la boule (ex. boule du bowling)" maxlength="60" autocomplete="off" value="'+esc(a?'':(cur||''))+'"><div id="sugb"></div>'
       +'<div class="fl">Poids</div><select id="ctxw" style="width:100%"><option value="">Non précisé</option>'+[8,9,10,11,12,13,14,15,16].map(w=>'<option value="'+w+'"'+(+x.w===w?' selected':'')+'>'+wLbl(w)+'</option>').join('')+'</select>';
@@ -2639,6 +2658,81 @@ function setupCard(){
   h+='<div class="srow">'+ctxRow()+'</div>';
   if(started)h+='<div class="center" style="margin:0 0 10px"><button class="pbtn ghost sm" data-act="hdr-toggle">Réduire ▴</button></div>';
   return h+'</div>';
+}
+/* ---------- huilages et conseil de boule ---------- */
+/* Longueurs : USBC (PBA Experience) et World Bowling. Une même appellation peut changer de longueur selon les saisons : la longueur reste modifiable. */
+const PATS=[['pba-wolf','PBA Wolf',32],['pba-cheetah','PBA Cheetah',33],['pba-viper','PBA Viper',36],['pba-chameleon','PBA Chameleon',39],['pba-bear','PBA Bear',41],['pba-scorpion','PBA Scorpion',42],['pba-dragon','PBA Dragon',45],['pba-shark','PBA Shark',48],['pba-badger','PBA Badger',52],
+  ['wb-sydney','Sydney',33],['wb-stockholm','Stockholm',34],['wb-beijing','Pékin',35],['wb-losangeles','Los Angeles',36],['wb-atlanta','Atlanta',38],['wb-seoul','Séoul',39],['wb-athens','Athènes',40],['wb-montreal','Montréal',41],['wb-tokyo','Tokyo',43],['wb-london','Londres',44],['wb-mexico','Mexico',45],['wb-paris','Paris',47]];
+const OILV={Sec:'peu d’huile',Normal:'huile normale','Huilé':'beaucoup d’huile'};
+const COVER_LVL={'Uréthane':-1.5,'Réactive perlée':-0.5,'Réactive hybride':0,'Réactive solide':1};
+function patPreset(k){return PATS.find(p=>p[0]===k)||null;}
+function patLabel(x){
+  if(!x||!x.pn)return'';const p=patPreset(x.pn),l=+x.pl;
+  if(x.pn==='M')return'huilage maison'+(l?' '+l+' pi':'');
+  if(p)return p[1]+' '+(l||p[2])+' pi';
+  return l?'huile '+l+' pi':'';
+}
+function lenClass(l){l=+l;return!l?'':l<=35?'court':l<=42?'moyen':'long';}
+function volOf(o){const v={Sec:-1,Normal:0,'Huilé':1}[o];return v===undefined?null:v;}
+function condOf(x){return{lc:lenClass(x.pl),l:+x.pl||0,v:volOf(x.o),pn:x.pn||''};}
+function sameCond(g,c){
+  const x=g.ctx||{},gv=volOf(x.o);
+  if(c.lc)return lenClass(x.pl)===c.lc&&(c.v===null||gv===null||gv===c.v);
+  if(c.v!==null)return gv===c.v;
+  return true;
+}
+function condTxt(c,trans){
+  return[c.lc?'huile '+{court:'courte',moyen:'moyenne',long:'longue'}[c.lc]+(c.l?' ('+c.l+' pi)':''):(c.pn==='M'?'huilage maison':''),c.v===null?'':['peu d’huile','huile normale','beaucoup d’huile'][c.v+1],trans?'piste qui sèche':''].filter(Boolean).join(', ');
+}
+function needTxt(n){return n>=0.75?'il faut de l’accroche : matière solide':n<=-1.25?'il faut du contrôle : uréthane ou perlée':n<=-0.25?'il faut de la longueur : matière perlée':'matière polyvalente : hybride';}
+function ballAdvice(){
+  const B=arBalls().filter(b=>b.r!=='s');if(B.length<2)return null;
+  const x=ctxOf(),c=condOf(x),hasInfo=!!c.lc||c.v!==null||c.pn==='M';
+  const today=state.games.filter(g=>sameDay(g.d,Date.now())&&(!x.c||!g.ctx||!g.ctx.c||g.ctx.c===x.c)).length;
+  const trans=today>=4?-1:today>=2?-0.5:0;
+  const D={};B.forEach(b=>{D[b.n]={g:0,f:0,p:0,x:0};});
+  state.games.forEach(g=>{
+    if(!sameCond(g,c))return;const FB=freshBefore(g.r),seen={};
+    g.r.forEach((p,k)=>{if(!FB[k])return;const b=ballAt(g,k),o=D[b];if(!o)return;if(!seen[b]){seen[b]=1;o.g++;}o.f++;o.p+=p;if(p===10)o.x++;});
+  });
+  const MIN=8,avg=b=>D[b.n].f?D[b.n].p/D[b.n].f:0;
+  const need=hasInfo?(c.lc==='court'?-1:c.lc==='long'?1:0)+(c.v===null?0:c.v)+trans:null;
+  const th=b=>need===null||COVER_LVL[b.cv]===undefined?null:Math.abs(Math.max(-1.5,Math.min(1,need))-COVER_LVL[b.cv]);
+  const rich=B.filter(b=>D[b.n].g>=MIN).sort((a,b)=>avg(b)-avg(a));
+  let pick=null,src='';
+  if(rich.length>=2){
+    const a=rich[0],b2=rich[1];
+    if(avg(a)-avg(b2)>=0.2||th(a)===null||th(b2)===null){pick=a;src='data';}else{pick=th(a)<=th(b2)?a:b2;src='mix';}
+  }else if(need!==null){
+    const T=B.filter(b=>th(b)!==null).sort((a,b)=>th(a)-th(b));
+    if(T.length){pick=T[0];src='theory';}
+  }
+  return{pick,src,D,need,c,today,trans,B,th,MIN,hasInfo,avg};
+}
+function advLine(A,cur){
+  if(!A)return'';
+  if(!A.pick){
+    if(!A.hasInfo)return'<div class="adv"><span class="t">'+ic('spark',15)+' Indique l’huilage (ligne Centre) : je te conseille une boule.</span></div>';
+    return'<div class="adv"><span class="t">'+ic('spark',15)+' Indique la matière de tes boules dans ton arsenal pour avoir un conseil.</span><button class="pbtn sm" data-act="ar-goto">Arsenal</button></div>';
+  }
+  const why=' · <button class="lnk" data-act="adv-why">'+(ui.advWhy?'Masquer':'Pourquoi ?')+'</button>';
+  const src=A.src==='theory'?'selon l’huilage':'d’après tes '+A.D[A.pick.n].g+' parties ici';
+  if(A.pick.n===cur)return'<div class="adv ok"><span class="t">✓ Bon choix '+src+why+'</span></div>'+(ui.advWhy?advPanel(A):'');
+  return'<div class="adv"><span class="t">'+ic('spark',15)+'Conseil : <b>'+esc(A.pick.n)+'</b><small>'+src+why+'</small></span><button class="pbtn sm" data-act="adv-take" data-id="'+esc(A.pick.id)+'">Prendre</button></div>'+(ui.advWhy?advPanel(A):'');
+}
+function advPanel(A){
+  const c=A.c,stars=d=>d===null?'':d<=0.5?'★★★':d<=1.25?'★★☆':'★☆☆';
+  let h='<div class="advp">';
+  const ct=condTxt(c,A.trans);
+  if(ct)h+='<div class="small"><b>Conditions :</b> '+esc(ct)+(A.today?' · '+A.today+' partie'+(A.today>1?'s':'')+' déjà jouée'+(A.today>1?'s':'')+' ce soir':'')+'.</div>';
+  if(A.need!==null)h+='<div class="small" style="margin-top:4px"><b>En théorie :</b> '+needTxt(A.need)+'.</div>';
+  h+='<div style="margin-top:8px">'+A.B.map(b=>{
+    const d=A.D[b.n],t=A.th(b);
+    return'<div class="advb">'+ballSw(b,'xs')+'<span class="t"><b>'+esc(b.n)+'</b><small>'+esc(b.cv||'matière non précisée')+(t!==null?' · '+stars(t):'')+'<br>'+(d.g>=A.MIN?nf(A.avg(b))+' quilles en 1re boule · strikes '+Math.round(d.x/d.f*100)+' % ('+d.g+' parties)':d.g?d.g+' partie'+(d.g>1?'s':'')+' dans ces conditions : encore '+(A.MIN-d.g)+' pour comparer':'pas encore jouée dans ces conditions')+'</small></span></div>';
+  }).join('')+'</div>';
+  if(c.l&&c.l>31)h+='<div class="small" style="margin-top:6px"><b>Repère :</b> point de cassure vers la latte '+(c.l-31)+' (longueur − 31).</div>';
+  if(A.trans)h+='<div class="small" style="margin-top:4px">La piste sèche au fil des parties : une boule plus perlée garde de la longueur.</div>';
+  return h+'<div class="small mute" style="margin-top:6px">Conseil indicatif : ton pro-shop connaît le perçage et la surface de tes boules.</div></div>';
 }
 /* ---------- QR code (mode octet) : connexion d’un autre téléphone ---------- */
 const QR_ECC={L:[-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28],M:[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26]};
@@ -2811,7 +2905,7 @@ document.addEventListener('click',e=>{
   }else if(act==='save'){
     const s=score(c.r).total;
     const mo=state.settings.mode||'E';
-    const cx=ctxOf(),ctx={};['c','b','w','o','q'].forEach(k=>{if(cx[k])ctx[k]=cx[k];});
+    const cx=ctxOf(),ctx={};['c','b','w','o','q','pn','pl'].forEach(k=>{if(cx[k])ctx[k]=cx[k];});
     const gm={id:Date.now().toString(36),d:new Date().toISOString(),m:mo,ev:mo==='E'?'':evName(mo).trim(),r:c.r.slice(),l:Object.assign({},c.l),s};
     if(Object.keys(ctx).length)gm.ctx=ctx;
     const bsk=(c.bs||[]).filter(x=>x.i<c.r.length).sort((x,y)=>x.i-y.i);if(bsk.length)gm.bs=bsk.map(x=>({i:x.i,b:x.b}));
@@ -2877,6 +2971,10 @@ document.addEventListener('click',e=>{
       applyBall(a.n);
       if(back){c.bs=(c.bs||[]).filter(x=>x.i!==c.r.length+1);c.bs.push({i:c.r.length+1,b:prev,a:1});persist(true);render();toast('Spare avec '+a.n+', puis retour à '+prev,2800);}
     }
+  }else if(act==='adv-why'){
+    ui.advWhy=!ui.advWhy;const y=window.scrollY;render();try{window.scrollTo(0,y);}catch(x){}
+  }else if(act==='adv-take'){
+    const a=ars().find(o=>o.id===b.dataset.id);if(!a)return;const x=ctxOf();x.b=a.n;x.w=a.w||'';ui.bpOpen=false;ui.bOther=false;persist(true);render();toast('Boule : '+a.n);
   }else if(act==='bp-open'){
     ui.bpOpen=!ui.bpOpen;ui.bOther=false;render();
   }else if(act==='b-other'){
@@ -3053,6 +3151,9 @@ document.addEventListener('focusin',e=>{
 document.addEventListener('change',e=>{
   const el=e.target;
   if(el.id==='ctxw'){ctxOf().w=el.value?+el.value:'';persist(true);render();}
+  else if(el.id==='ctxpat'){const x=ctxOf(),v=el.value,pr=patPreset(v);if(!v){delete x.pn;delete x.pl;}else{x.pn=v;if(pr)x.pl=pr[2];}persist(true);render();}
+  else if(el.id==='ctxpl'){const x=ctxOf();if(el.value)x.pl=+el.value;else delete x.pl;persist(true);render();}
+  else if(el.id==='gpat'||el.id==='gpl'){const g=state.games.find(x=>x.id===ui.gv);if(g){g.e=new Date().toISOString();g.ctx=g.ctx||{};if(el.id==='gpat'){const v=el.value,pr=patPreset(v);if(!v){delete g.ctx.pn;delete g.ctx.pl;}else{g.ctx.pn=v;if(pr)g.ctx.pl=pr[2];}}else{if(el.value){g.ctx.pl=+el.value;if(!g.ctx.pn)g.ctx.pn='X';}else delete g.ctx.pl;}persist();render();toast('Partie modifiée');}}
   else if(el.id==='arw'){if(ui.arE)ui.arE.d.w=+el.value||'';}
   else if(el.id==='arcv'){if(ui.arE)ui.arE.d.cv=el.value;}
   else if(el.id==='fmsel'){ui.fm=el.value;ui.hAll=false;render();}
