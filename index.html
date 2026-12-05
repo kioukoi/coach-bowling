@@ -15,13 +15,13 @@
 <style>
 :root{
   /* Charte Coach Bowling « Bleu piste » : voir charte.html */
-  --blue:#1f5eff;--navy:#0b1e4a;--night:#070e1e;--sky:#5cc8ff;--amber:#ffb547;
+  --blue:#1f5eff;--navy:#0b1e4a;--night:#070e1e;--sky:#5cc8ff;--amber:#ffb547;--amber-ink:#9a5b00;
   --bg:#f3f6fb;--card:#fff;--ink:#0e1b36;--mute:#5a6a86;--line:#dfe6f1;--chip:#eaf0fb;
   --accent:var(--blue);--accent-ink:#fff;--accent-soft:#e3ebff;--warn:#c2410c;--good:#15803d;--bad:#d32f2f;
   --hero:radial-gradient(120% 90% at 90% 0%,rgba(92,200,255,.45) 0%,rgba(92,200,255,0) 55%),linear-gradient(155deg,#1f5eff 0%,#0b1e4a 70%);
   --shadow:0 1px 2px rgba(14,27,54,.06),0 4px 14px rgba(14,27,54,.05);--shadow-accent:0 8px 20px rgba(31,94,255,.28);
   --r-card:16px;--r-btn:12px}
-@media (prefers-color-scheme:dark){:root{--bg:#070e1e;--card:#0f1a31;--ink:#e7eefb;--mute:#8fa0bf;--line:#1f2d4a;--chip:#16233f;--accent:#6b9bff;--accent-ink:#04112e;--accent-soft:#1a2b52;--warn:#ff9a62;--good:#4ade80;--bad:#ff6b6b;
+@media (prefers-color-scheme:dark){:root{--amber-ink:#ffb547;--bg:#070e1e;--card:#0f1a31;--ink:#e7eefb;--mute:#8fa0bf;--line:#1f2d4a;--chip:#16233f;--accent:#6b9bff;--accent-ink:#04112e;--accent-soft:#1a2b52;--warn:#ff9a62;--good:#4ade80;--bad:#ff6b6b;
   --hero:radial-gradient(120% 90% at 90% 0%,rgba(92,200,255,.35) 0%,rgba(92,200,255,0) 55%),linear-gradient(155deg,#1d4fd8 0%,#0b1e4a 60%,#070e1e 100%);
   --shadow:none;--shadow-accent:0 8px 22px rgba(0,0,0,.4)}}
 *{box-sizing:border-box}
@@ -54,7 +54,7 @@ nav button.on svg{background:var(--accent-soft)}
 .fr .rolls .spl{display:inline-block;width:20px;height:20px;line-height:16px;box-sizing:border-box;border:2px solid var(--bad);border-radius:50%;color:var(--bad);font-style:normal;vertical-align:middle}
 .fr .rolls span:first-child{border-left:0}
 .fr .cum{font-size:17px;font-weight:700;padding:2px 0;min-height:28px}
-.total{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 0;min-height:80px}
+.total{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 0;min-height:56px}
 .total>b{font-size:34px;letter-spacing:-1px;line-height:1.1}
 .pad{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .pad button,.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r-btn);font:700 20px system-ui,sans-serif;height:54px;cursor:pointer}
@@ -263,6 +263,10 @@ select,input[type=number]{border:1px solid var(--line);border-radius:10px;backgr
 .adv.ok{background:none;padding:2px 0 0;color:var(--good);font-weight:650}
 .advp{margin:8px 0 2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .advb{display:flex;align-items:center;gap:10px;padding:6px 0}.advb .t{flex:1;min-width:0}.advb b{display:block;font-size:14px}.advb small{display:block;font-size:12.5px;color:var(--mute)}
+.dhead{text-align:center;min-height:20px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dhead .hv{color:var(--ink)}
+.whoq{border-color:var(--accent)}
+.wav{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font:800 14px system-ui,sans-serif;flex:none}
+.donec .total{min-height:0;margin-top:10px}
 .bchip .rec{display:inline-block;font:800 10px/1.5 system-ui,sans-serif;background:var(--amber);color:#3a2500;border-radius:5px;padding:0 4px;margin-left:4px;vertical-align:1px}
 </style>
 </head>
@@ -451,11 +455,12 @@ function ctxGroups(games,k){
   const m={};games.forEach(g=>{if(k==='b'&&g.bs&&g.bs.length)return;const v=g.ctx&&g.ctx[k];if(v)(m[v]=m[v]||[]).push(g.s);});
   return Object.entries(m).map(([n,v])=>({n,c:v.length,avg:Math.round(mean(v))})).sort((a,b)=>b.avg-a.avg);
 }
+function ctxLab(k,v){return k==='o'?(OILV[v]||v):k==='q'?'quilles '+String(v).toLowerCase():v;}
 function ctxNotes(games){
   const out=[];
   ['b','c','o','q'].forEach(k=>{
     const g=ctxGroups(games,k).filter(x=>x.c>=4);
-    if(g.length>=2&&g[0].avg-g[g.length-1].avg>=8)out.push('Meilleure moyenne '+(k==='b'?'avec la boule ':k==='c'?'au centre ':k==='q'?'avec les quilles ':'sur piste ')+g[0].n+' : '+g[0].avg+' contre '+g[g.length-1].avg+' ('+g[g.length-1].n+').');
+    if(g.length>=2&&g[0].avg-g[g.length-1].avg>=8)out.push('Meilleure moyenne '+(k==='b'?'avec la boule '+g[0].n:k==='c'?'au centre '+g[0].n:k==='q'?'avec les quilles '+String(g[0].n).toLowerCase():'avec '+ctxLab('o',g[0].n))+' : '+g[0].avg+' contre '+g[g.length-1].avg+' ('+ctxLab(k,g[g.length-1].n)+').');
   });
   return out;
 }
@@ -463,7 +468,7 @@ function ctxCardStats(games){
   let rows='';
   ['c','b','o','q'].forEach(k=>{
     const g=ctxGroups(games,k).filter(x=>x.c>=2);
-    if(g.length>=2)rows+='<div class="sumh">'+CTXL[k]+'</div>'+g.map(x=>'<div class="lab"><span>'+esc(x.n)+' <span class="mute small">· '+x.c+' parties</span></span><b>'+x.avg+'</b></div>').join('');
+    if(g.length>=2)rows+='<div class="sumh">'+CTXL[k]+'</div>'+g.map(x=>'<div class="lab"><span>'+esc(k==='o'?((OILV[x.n]||x.n).charAt(0).toUpperCase()+(OILV[x.n]||x.n).slice(1)):x.n)+' <span class="mute small">· '+x.c+' parties</span></span><b>'+x.avg+'</b></div>').join('');
   });
   const LC={},LCL={court:'Huile courte (35 pi et moins)',moyen:'Huile moyenne (36 à 42 pi)',long:'Huile longue (43 pi et plus)'};
   games.forEach(g=>{const k=lenClass(g.ctx&&g.ctx.pl);if(k)(LC[k]=LC[k]||[]).push(g.s);});
@@ -471,7 +476,7 @@ function ctxCardStats(games){
   if(lcs.length>=2)rows+='<div class="sumh">Longueur d’huile</div>'+lcs.map(k=>'<div class="lab"><span>'+LCL[k]+' <span class="mute small">· '+LC[k].length+' parties</span></span><b>'+Math.round(mean(LC[k]))+'</b></div>').join('');
   const bs=ballStats(games);
   if(bs.length)rows+='<div class="sumh">Boule, lancer par lancer</div>'+bs.map(o=>'<div class="lab"><span>'+esc(o.n)+' <span class="mute small">· '+o.f+' premières boules'+(o.a>=5?' · spares '+Math.round(o.c/o.a*100)+' %':'')+'</span></span><b>'+nf(o.p/o.f)+'</b></div>').join('')+'<div class="small mute">Moyenne de quilles à la première boule, selon la boule en main à chaque lancer.</div>';
-  return rows?'<div class="card"><h2>Selon le contexte</h2>'+rows+'<div class="small mute" style="margin-top:8px">Moyenne par centre, boule et état de piste (2 parties minimum). À lire avec prudence : peu de parties, beaucoup de facteurs.</div></div>':'';
+  return rows?'<div class="card"><h2>Selon le contexte</h2>'+rows+'<div class="small mute" style="margin-top:8px">Moyenne par centre, boule, quantité d’huile et type de quilles (2 parties minimum). À lire avec prudence : peu de parties, beaucoup de facteurs.</div></div>':'';
 }
 function ctxRow(){
   const x=ctxOf(),open=ui.ctxOpen,sub=[patLabel(x),x.o?OILV[x.o]:'',x.q?'quilles '+x.q.toLowerCase():''].filter(Boolean).join(' · ');
@@ -543,7 +548,7 @@ function insights(A){
   const firstAvg=A.first?A.firstPins/A.first:0;
   if(A.cat.one.a>=6&&oneP<90)out.push({t:'warn',h:'Priorité n°1 : les spares à 1 quille ('+oneP+' %)',x:'À ton niveau, on vise 95 % et plus. C’est le gain de points le plus rapide : même ligne d’approche, même cible sur les repères de la piste, et un geste identique à chaque fois. Un spare à 1 quille raté coûte plusieurs points d’un coup.'});
   if(spareP!==null&&spareP<75&&A.att>=10)out.push({t:'warn',h:'Conversion des spares : '+spareP+' %',x:'En dessous de 75 %, chaque partie contient trop de frames ouvertes ('+(A.open/A.n).toFixed(1)+' par partie). Travaille d’abord les spares simples, puis les quilles du côté de ta main d’appui.'});
-  if(strikeP!==null&&strikeP<28)out.push({t:'warn',h:'Strikes : '+strikeP+' % des premières boules',x:'Pour progresser au-delà de 175, vise 35 % et plus. Cherche la régularité de ta première boule : même point de départ, même cible, même vitesse. Une moyenne de première boule inférieure à 8,5 quilles indique un souci de placement dans la poche.'});
+  if(strikeP!==null&&strikeP<28)out.push({t:'warn',h:'Strikes : '+strikeP+' % des premières boules',x:'Pour progresser au-delà de '+Math.round(mean(A.scores))+' de moyenne, vise 35 % de strikes et plus. Cherche la régularité de ta première boule : même point de départ, même cible, même vitesse. Une moyenne de première boule inférieure à 8,5 quilles indique un souci de placement dans la poche.'});
   else if(strikeP!==null&&strikeP>=38)out.push({t:'good',h:'Beaucoup de strikes : '+strikeP+' %',x:'Ta première boule est un point fort. Le gain se trouvera surtout dans la conversion des spares.'});
   if(A.first>=15&&firstAvg<8.3)out.push({t:'warn',h:'Première boule : '+firstAvg.toFixed(1)+' quilles en moyenne',x:'La boule n’entre pas assez souvent dans la poche. Vérifie ta ligne et ta vitesse, et demande un contrôle de tes réglages (boule, huilage) au pro-shop.'});
   const splitRate=A.firstL?A.splits/A.firstL:0;
@@ -878,7 +883,7 @@ async function askThrow(){
   const data={main:state.settings.hand==='G'?'gaucher':'droitier',nb_marques:S.n,vitesse_depart_mph:r(S.vFirst),vitesse_arrivee_mph:S.n>2?r(S.vLast):null,latte_depart:r(S.start.b),latte_fleches:r(S.arrow),point_cassure:S.brk?{latte:r(S.brk.b),distance_ft:r(S.brk.d)}:null,latte_entree:r(S.entry),entree_estimee:S.entryEst,poche_ideale:17.5,angle_entree_deg:r(S.angle),rotation_tr_min:r(S.rpm)};
   ui.busy=true;ui.aiThrow='';updateAIT();
   try{
-    const res=await s(COACH_RULES+'\n\nMesures d’un lancer faites à la main sur vidéo (marge d’erreur à rappeler) :\n'+JSON.stringify(data)+'\n\nJoueur : moyenne 175. Commente ce lancer : points forts, puis 2 corrections prioritaires avec un exercice simple pour chacune. 250 mots maximum.',{cache:false,onText:({text})=>{ui.aiThrow=text;updateAIT();}});
+    const res=await s(COACH_RULES+'\n\nMesures d’un lancer faites à la main sur vidéo (marge d’erreur à rappeler) :\n'+JSON.stringify(data)+'\n\nJoueur : moyenne '+(state.games.length?Math.round(mean(state.games.map(g=>g.s))):'inconnue')+'. Commente ce lancer : points forts, puis 2 corrections prioritaires avec un exercice simple pour chacune. 250 mots maximum.',{cache:false,onText:({text})=>{ui.aiThrow=text;updateAIT();}});
     if(res&&res.text)ui.aiThrow=res.text;
   }catch(e){ui.aiThrow=e&&e.code==='not_granted'?'Autorisation refusée : le coach IA reste désactivé.':e&&e.code==='rate_limited'?'Trop de demandes, réessaie dans un instant.':'Le coach IA n’a pas pu répondre. Réessaie.';}
   ui.busy=false;updateAIT();
@@ -1149,7 +1154,8 @@ function switchProfile(id){
   nx.data=null;state.active=id;
   if(ui.t.url)try{URL.revokeObjectURL(ui.t.url);}catch(e){}
   ui.t=newT();
-  Object.assign(ui,{pend:null,sel:[],delId:null,abandon:false,demo:false,gv:null,aiText:'',aiThrow:'',delP:null,hAll:false,hdr:undefined,chg:false,recap:null,arE:null,arDel:null,bOther:false});
+  Object.assign(ui,{pend:null,sel:[],delId:null,abandon:false,demo:false,gv:null,aiText:'',aiThrow:'',delP:null,hAll:false,hdr:undefined,chg:false,recap:null,arE:null,arDel:null,bOther:false,fb:'all',msg:'',gameDone:false,gEdit:null,mvTo:null});
+  stInit(state.settings);saveCurrent();
   persist();render();toast('Joueur : '+nx.name);
 }
 function renderWho(){
@@ -1193,39 +1199,78 @@ function bkRestore(){
   if(!Array.isArray(state.throws))state.throws=[];
   if(!state.current.r)state.current={r:[],l:{}};
   state.profiles=Array.isArray(state.profiles)?state.profiles:undefined;
-  try{ensureProfiles();}catch(e){}
+  try{ensureProfiles();stInit(state.settings);}catch(e){}
   Object.assign(ui,{bkConf:false,bkErr:'',bkOut:'',bkPending:'',pend:null,sel:[],gv:null,demo:false,pm:false,aiText:''});
   persist();render();toast('Données restaurées ✓');
 }
 /* ---------- synchronisation GitHub (dépôt privé) ---------- */
 const GHK='bowling-coach-gh',GHFILE='donnees-bowling.json';
-const GH={busy:false,again:false,timer:null,st:'',at:0,err:''};
+const GH={busy:false,again:false,timer:null,st:'',at:0,err:'',code:0};
+function ghAuthErr(){return!!ghCfg()&&GH.st==='err'&&[401,403,404].includes(GH.code);}
+function softRender(){const a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))render();}
 function ghCfg(){try{const o=JSON.parse(localStorage.getItem(GHK)||'null');return o&&o.repo&&o.tok?o:null;}catch(e){return null;}}
 function ghSet(o){try{if(o)localStorage.setItem(GHK,JSON.stringify(o));else localStorage.removeItem(GHK);}catch(e){}}
 function ghTomb(id){if(!Array.isArray(state.del))state.del=[];if(!state.del.includes(id))state.del.push(id);}
 function b64e(t){const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s);}
 function b64d(t){const s=atob(String(t).replace(/\s/g,'')),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new TextDecoder().decode(b);}
+/* Réglages synchronisés pour chaque joueur, clé par clé (le plus récent gagne).
+   Les réglages propres à l'appareil (mode, session en cours, écran allumé) restent locaux. */
+const SYNC_ST=['hand','back','two','goal','learn','spc','drills','evL','evT'];
+function stPick(s){const o={};s=s||{};SYNC_ST.forEach(k=>{if(s[k]!==undefined)o[k]=JSON.parse(JSON.stringify(s[k]));});return o;}
+function stTouch(){const s=state.settings,t=new Date().toISOString();if(!s._sk)s._sk={};for(const k of arguments)s._sk[k]=t;}
+function stInit(s){if(s&&!s._sk){s._sk={};SYNC_ST.forEach(k=>{if(s[k]!==undefined)s._sk[k]='1';});}}
+function profSettings(p){return p.id===state.active?state.settings:((p.data&&p.data.settings)||{});}
+function stWin(a,b){
+  if(a.t!==b.t)return a.t>b.t?a:b;
+  if((a.v===undefined)!==(b.v===undefined))return a.v===undefined?b:a;
+  const ja=JSON.stringify(a.v)||'',jb=JSON.stringify(b.v)||'';
+  if(ja.length!==jb.length)return ja.length>jb.length?a:b;
+  return ja>=jb?a:b;
+}
 function ghLocal(){
-  return{profiles:state.profiles.map(p=>({id:p.id,name:p.name,games:p.id===state.active?state.games:((p.data&&p.data.games)||[]),arsenal:p.id===state.active?(state.settings.arsenal||[]):((p.data&&p.data.settings&&p.data.settings.arsenal)||[])})),del:Array.isArray(state.del)?state.del:[]};
+  return{profiles:state.profiles.map(p=>{const s=profSettings(p);return{id:p.id,name:p.name,ne:p.ne||'',games:p.id===state.active?state.games:((p.data&&p.data.games)||[]),arsenal:s.arsenal||[],st:stPick(s),sk:Object.assign({},s._sk||{})};}),del:Array.isArray(state.del)?state.del:[]};
 }
 function ghMerge(A,B){
   const del=Array.from(new Set([].concat(A.del||[],B.del||[]))),dels=new Set(del),ts=g=>g.e||g.d||'';
   const out=[],idx={};
   [B,A].forEach(src=>(src.profiles||[]).forEach(p=>{
-    let q=idx[p.id];if(!q){q=idx[p.id]={id:p.id,name:p.name,g:{},a:{}};out.push(q);}else if(src===A&&p.name)q.name=p.name;
+    if(!p||!p.id||dels.has('profile:'+p.id))return;
+    let q=idx[p.id];
+    if(!q){q=idx[p.id]={id:p.id,name:p.name,ne:p.ne||'',g:{},a:{},st:{},has:false};out.push(q);}
+    else if(p.name&&String(p.ne||'')>String(q.ne||'')){q.name=p.name;q.ne=p.ne;}
+    if(p.st&&typeof p.st==='object'){const sk=p.sk||{};SYNC_ST.forEach(k=>{const c={v:p.st[k],t:String(sk[k]||'')};q.st[k]=q.has&&q.st[k]?stWin(q.st[k],c):c;});q.has=true;}
     (p.games||[]).forEach(g=>{if(!g||!g.id||dels.has(g.id))return;const o=q.g[g.id];if(!o||ts(g)>=ts(o))q.g[g.id]=g;});
     (Array.isArray(p.arsenal)?p.arsenal:[]).forEach(x=>{if(!x||!x.id||dels.has(x.id))return;const o=q.a[x.id];if(!o||String(x.e||'')>=String(o.e||''))q.a[x.id]=x;});
   }));
-  return{profiles:out.map(q=>({id:q.id,name:q.name,games:Object.values(q.g).sort((a,b)=>String(a.d).localeCompare(String(b.d))),arsenal:Object.values(q.a).sort((a,b)=>String(a.id).localeCompare(String(b.id)))})),del};
+  return{profiles:out.map(q=>{const st={},sk={};SYNC_ST.forEach(k=>{const c=q.st[k];if(!c)return;if(c.v!==undefined)st[k]=c.v;if(c.t)sk[k]=c.t;});
+    return{id:q.id,name:q.name,ne:q.ne||'',games:Object.values(q.g).sort((a,b)=>String(a.d).localeCompare(String(b.d))),arsenal:Object.values(q.a).sort((a,b)=>String(a.id).localeCompare(String(b.id))),st,sk};}),del};
 }
-function ghSig(D){return JSON.stringify(D.profiles.map(p=>[p.id,p.name,p.games,p.arsenal||[]]))+'|'+D.del.length;}
+function ghSig(D){return JSON.stringify(D.profiles.map(p=>[p.id,p.name,p.ne||'',p.games,p.arsenal||[],p.st||null,p.sk||null]))+'|'+D.del.length;}
+/* joueurs supprimés sur un autre téléphone : on les retire ici aussi */
+function dropProfiles(ds){
+  const keep=state.profiles.filter(p=>!ds.has('profile:'+p.id));
+  if(keep.length===state.profiles.length||!keep.length)return;
+  if(!keep.some(p=>p.id===state.active)){
+    const nx=keep[0],d=nx.data||{};
+    state.games=d.games||[];state.current=d.current||{r:[],l:{}};state.settings=d.settings||{hand:'D'};state.throws=d.throws||[];nx.data=null;state.active=nx.id;stInit(state.settings);
+    Object.assign(ui,{gv:null,fe:null,pend:null,sel:[],recap:null,gameDone:false,fb:'all'});
+  }
+  if(state.whoOk&&!keep.some(p=>p.id===state.whoOk))delete state.whoOk;
+  state.profiles=keep;
+}
 function ghApply(M){
   const before=ghSig(ghLocal());
+  dropProfiles(new Set(M.del||[]));
   M.profiles.forEach(mp=>{
     let p=state.profiles.find(x=>x.id===mp.id);
     if(!p){p={id:mp.id,name:mp.name,data:null};state.profiles.push(p);}
-    if(p.id===state.active){state.games=mp.games;state.settings.arsenal=mp.arsenal||[];}
-    else{p.data=p.data||{games:[],current:{r:[],l:{}},settings:{hand:'D'},throws:[]};p.data.games=mp.games;p.data.settings=p.data.settings||{hand:'D'};p.data.settings.arsenal=mp.arsenal||[];}
+    if(mp.name&&p.name!==mp.name)p.name=mp.name;
+    if(mp.ne)p.ne=mp.ne;
+    let s;
+    if(p.id===state.active){state.games=mp.games;s=state.settings;}
+    else{p.data=p.data||{games:[],current:{r:[],l:{}},settings:{hand:'D'},throws:[]};p.data.games=mp.games;p.data.settings=p.data.settings||{hand:'D'};s=p.data.settings;}
+    s.arsenal=mp.arsenal||[];
+    if(mp.st){SYNC_ST.forEach(k=>{if(mp.st[k]!==undefined)s[k]=mp.st[k];else delete s[k];});s._sk=Object.assign({},mp.sk||{});}
   });
   state.del=M.del;
   const changed=ghSig(ghLocal())!==before;
@@ -1246,7 +1291,7 @@ function ghErr(r){
 async function ghSync(manual){
   const cfg=ghCfg();if(!cfg||ui.demo)return;
   if(GH.busy){GH.again=true;return;}
-  GH.busy=true;GH.st='busy';ghPaint();
+  GH.busy=true;const wasAuth=ghAuthErr();GH.st='busy';ghPaint();
   try{
     for(let tryN=0;tryN<3;tryN++){
       let r;try{r=await ghReq(cfg,'GET');}catch(e){throw{code:0};}
@@ -1263,14 +1308,14 @@ async function ghSync(manual){
       if(w.status===409||w.status===422)continue;
       throw{code:w.status};
     }
-    GH.st='ok';GH.at=Date.now();GH.err='';
+    GH.st='ok';GH.at=Date.now();GH.err='';GH.code=0;
     if(manual)toast('Synchronisé ✓');
-  }catch(e){GH.st='err';GH.err=ghErr(e&&e.code!==undefined?e.code:-1);if(manual)toast(GH.err);}
-  finally{GH.busy=false;ghPaint();if(GH.again){GH.again=false;ghSchedule();}}
+  }catch(e){GH.code=e&&e.code!==undefined?e.code:-1;GH.st='err';GH.err=ghErr(GH.code);if(manual)toast(GH.err);}
+  finally{GH.busy=false;ghPaint();if(wasAuth!==ghAuthErr())softRender();if(GH.again){GH.again=false;ghSchedule();}}
 }
 function ghSchedule(){if(!ghCfg())return;clearTimeout(GH.timer);GH.timer=setTimeout(()=>ghSync(false),2500);}
 function ghPaint(){
-  const s=$('#sync');if(s&&ghCfg())s.textContent=GH.st==='busy'?'Synchro…':GH.st==='ok'?'Synchronisé ✓':GH.st==='err'?'Synchro en attente':'';
+  const s=$('#sync');if(s&&ghCfg())s.textContent=GH.st==='busy'?'Synchro…':GH.st==='ok'?'Synchronisé ✓':GH.st==='err'?(ghAuthErr()?'Synchro arrêtée':'Synchro en attente'):'';
   const c=$('#ghstat');if(c)c.innerHTML=ghStat();
 }
 function ghStat(){
@@ -1284,6 +1329,7 @@ function ghCard(){
   let h='<div class="card"><h2>Synchronisation GitHub</h2>';
   if(c){
     h+='<div class="small mute" style="margin-bottom:6px">Les parties et l’arsenal de tous les joueurs sont enregistrés dans le dépôt privé <b>'+esc(c.repo)+'</b> et partagées entre les téléphones connectés.</div><div id="ghstat">'+ghStat()+'</div>'
+      +((ghAuthErr()||ui.ghNew)?ghNewBox(c):'<button class="pbtn ghost sm" data-act="gh-new" style="margin-top:6px">'+ic('key',15)+' Remplacer la clé</button>')
       +'<div class="sumh">Connecter un autre téléphone</div>'
       +'<button class="btn block" data-act="gh-qr" style="margin-top:6px">'+ic('qr',18)+' '+(ui.ghQR?'Masquer le QR code':'Afficher le QR code')+'</button>'
       +(ui.ghQR?ghQRBox(c):'')
@@ -1297,9 +1343,17 @@ function ghCard(){
       +'<div class="row2"><input class="txt" id="ghtok" type="password" placeholder="Clé d’accès ou lien de connexion" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;margin:0"><button class="btn" data-act="gh-paste" style="flex:none">'+ic('paste',16)+' Coller</button></div>'
       +'<button class="btn primary block" data-act="gh-save" style="margin-top:8px">Connecter</button>'
       +'<div class="small mute" style="margin-top:8px">Le plus simple : sur le téléphone déjà connecté, ouvre Profil › Réglages › <b>Afficher le QR code</b> et scanne-le avec l’appareil photo.</div>'
-      +'<div class="small mute" style="margin-top:8px">La clé reste uniquement sur ce téléphone. Elle n’est jamais incluse dans les sauvegardes copiées.</div>';
+      +'<div class="small mute" style="margin-top:8px">La clé reste uniquement sur ce téléphone. Elle n’est jamais incluse dans les sauvegardes copiées.</div>'
+      +'<div class="small mute" style="margin-top:8px">À la création de la clé, choisis une longue durée (par exemple 1 an) : quand elle expire, la synchro s’arrête et l’appli te prévient sur l’Accueil.</div>';
   }
   return h+'</div>';
+}
+function ghNewBox(c){
+  const bad=ghAuthErr();
+  return'<div class="form" style="margin-top:8px"><div class="small">'+(bad?'<b>GitHub refuse la clé actuelle</b> : elle a sans doute expiré. ':'')+'Crée une nouvelle clé sur GitHub (Settings › Developer settings › Fine-grained tokens), avec accès au dépôt <b>'+esc(c.repo)+'</b> et « Contents : Read and write », puis colle-la ici.</div>'
+    +'<div class="row2" style="margin-top:8px"><input class="txt" id="ghtok2" type="password" placeholder="Nouvelle clé ou lien de connexion" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;margin:0"><button class="btn" data-act="gh-paste" style="flex:none">'+ic('paste',16)+' Coller</button></div>'
+    +'<div class="row2" style="margin-top:8px"><button class="btn primary" data-act="gh-save2">Enregistrer</button>'+(bad?'':'<button class="btn" data-act="gh-new">Annuler</button>')+'</div>'
+    +'<div class="small mute" style="margin-top:6px">Choisis une longue durée (par exemple 1 an) et note la date d’expiration. Mets aussi la nouvelle clé sur l’autre téléphone, avec le QR code ci-dessous.</div></div>';
 }
 function ghLink(){const c=ghCfg();return c?location.origin+location.pathname+'#gh='+c.repo+'|'+c.tok:'';}
 function ghParse(t){
@@ -1311,9 +1365,14 @@ function ghQRBox(c){
   const q=qrMake(ghLink(),'M');
   return q?'<div class="qrbox">'+qrSVG(q)+'</div><div class="small" style="text-align:center">Sur l’autre téléphone : ouvre l’<b>appareil photo</b>, vise ce code et touche le lien.</div>':'<div class="small mute">QR code impossible : utilise « Copier le lien ».</div>';
 }
+/* téléphone synchronisé : on demande une fois qui l'utilise, pour ranger les parties sous le bon nom */
+function whoCard(){
+  if(ui.demo||!ghCfg()||state.profiles.length<2||state.whoOk)return'';
+  return'<div class="card whoq"><h2>Qui joue sur ce téléphone ?</h2><div class="small mute" style="margin:-2px 0 10px">Les parties saisies ici seront enregistrées à ce nom. Tu pourras toujours changer de joueur en haut de l’écran.</div><div class="bpick">'+state.profiles.map(p=>'<button class="bchip'+(p.id===state.active?' on':'')+'" data-act="who-set" data-id="'+esc(p.id)+'"><span class="wav">'+esc((p.name||'?').trim().charAt(0).toUpperCase())+'</span><span><b>'+esc(p.name)+'</b></span></button>').join('')+'</div></div>';
+}
 function ghFromHash(){
   const o=ghParse(location.hash);if(!o||!o.repo)return;
-  ghSet({repo:o.repo,tok:o.tok});ui.paired=true;ui.tab='settings';
+  ghSet({repo:o.repo,tok:o.tok});ui.paired=true;ui.tab='settings';delete state.whoOk;saveLocal();
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 }
 function ghInit(){
@@ -1359,7 +1418,6 @@ function gameDetail(g){
   let h='<div class="row2" style="margin:6px 0"><button class="btn" data-act="gback">'+ic('back',18)+' Stats</button><button class="btn" data-act="gnav" data-n="-1"'+(idx>0?'':' disabled')+'>◀</button><button class="btn" data-act="gnav" data-n="1"'+(idx>=0&&idx<arr.length-1?'':' disabled')+'>▶</button></div>';
   h+='<div class="card"><h2>Partie du '+esc(when)+'</h2>'+((g.m&&g.m!=='E')||g.ctx||(g.bs&&g.bs.length)?'<div class="small mute" style="margin:-4px 0 8px">'+[(g.m&&g.m!=='E')?MODES[g.m]+(g.ev?' · '+esc(g.ev):''):'',g.ctx?[g.ctx.c,(g.bs&&g.bs.length)?gameBalls(g).join(' → '):g.ctx.b,wLbl(g.ctx.w),patLabel(g.ctx),g.ctx.o?OILV[g.ctx.o]:'',g.ctx.q].filter(Boolean).map(esc).join(' · '):(g.bs&&g.bs.length?gameBalls(g).map(esc).join(' → '):'')].filter(Boolean).join('<br>')+'</div>':'')+boardHTML(r,-1,l,ui.demo?null:g.id)+'<div class="total"><span class="mute">Score final</span><b>'+sc.total+'</b></div>'+(ui.demo?'':'<div class="small mute" style="margin-top:6px">Une erreur ? Touche la frame à corriger.</div>')+'</div>';
   if(ui.fe&&ui.fe.k===g.id)h+=feCard();
-  if(!ui.demo)h+=gEditCard(g);
   h+='<div class="tiles"><div class="tile"><b>'+st+'</b><span>Strikes</span></div><div class="tile"><b>'+sp+'/'+(sp+op)+'</b><span>Spares réussis</span></div><div class="tile"><b>'+fo+'</b><span>Frames ouvertes</span></div></div>';
   let rows='';
   for(let f=0;f<10;f++){
@@ -1377,6 +1435,7 @@ function gameDetail(g){
   }
   h+='<div class="card"><h2>Détail frame par frame</h2><table class="gt"><tr><th>Fr.</th><th>Boules</th><th>Détail</th><th>Total</th></tr>'+rows+'</table>'
     +'<div class="small mute" style="margin-top:8px">Première boule : '+(fb?(fp/fb).toFixed(1):'—')+' quilles en moyenne.</div></div>';
+  if(!ui.demo)h+=ui.gEdit===g.id?gEditCard(g):'<button class="card linkcard" data-act="g-edit" data-id="'+esc(g.id)+'"><span class="ibox">'+ic('edit',18)+'</span><span class="t"><b>Modifier la partie</b><small>Type, centre, huilage, boules, joueur</small></span><span class="chev">'+ic('chev',16)+'</span></button>';
   if(!ui.demo)h+='<div class="center"><button class="pbtn danger" data-act="gdel" data-id="'+esc(g.id)+'">'+(ui.delId===g.id?'Confirmer la suppression':'Supprimer cette partie')+'</button></div>';
   return h;
 }
@@ -1434,6 +1493,7 @@ function feApply(){
   o.r=newR;o.l=nl;
   if(fe.k!=='cur'){o.s=score(newR).total;o.e=new Date().toISOString();}
   ui.fe=null;ui.pend=null;ui.sel=[];persist(fe.k==='cur');render();toast(fe.k==='cur'?'Frame corrigée':'Partie corrigée : '+o.s);
+  if(fe.k==='cur'&&nextState(o.r).done)autoFinish();
 }
 function rollLbl(g,i){const n=nextState(g.r.slice(0,i));return'frame '+(n.frame+1)+' · boule '+(n.ball+1);}
 function gBallsCard(g){
@@ -1448,16 +1508,30 @@ function gBallsCard(g){
   }
   return h+'<div class="small mute" style="margin-top:6px">Un changement vaut dès le lancer choisi et jusqu’au suivant. Tes stats par boule sont recalculées.</div>';
 }
+/* une partie saisie sous le mauvais joueur : on la déplace (nouvel identifiant, l'ancien est effacé partout) */
+function gMoveBox(g){
+  const others=state.profiles.filter(p=>p.id!==state.active);if(!others.length)return'';
+  return'<div class="small mute" style="margin:14px 0 4px">Joueur</div><div class="small">Partie enregistrée pour <b>'+esc(activeName())+'</b>.</div><div class="bpick" style="margin-top:6px">'+others.map(p=>'<button class="pbtn'+(ui.mvTo===p.id?' danger':' ghost')+'" data-act="g-move" data-id="'+esc(p.id)+'">'+(ui.mvTo===p.id?'Confirmer : déplacer vers '+esc(p.name):'Déplacer vers '+esc(p.name))+'</button>').join('')+'</div>';
+}
+function moveGame(id,toId){
+  const g=state.games.find(x=>x.id===id),to=state.profiles.find(p=>p.id===toId);
+  if(!g||!to||toId===state.active)return;
+  const ng=JSON.parse(JSON.stringify(g));ng.id=Date.now().toString(36)+'m';ng.e=new Date().toISOString();
+  ghTomb(id);state.games=state.games.filter(x=>x.id!==id);
+  to.data=to.data||{games:[],current:{r:[],l:{}},settings:{hand:'D'},throws:[]};
+  to.data.games=(to.data.games||[]).concat([ng]).sort((a,b)=>String(a.d).localeCompare(String(b.d)));
+  Object.assign(ui,{gv:null,gEdit:null,mvTo:null,fe:null,recap:null,gameDone:false});persist();render();try{window.scrollTo(0,0);}catch(e){}toast('Partie déplacée vers '+to.name);
+}
 function gEditCard(g){
   const m=g.m||'E',x=g.ctx||{};
   const cs=Array.from(new Set(ctxKnown('c').concat(BOW.map(bowLbl))));
-  return'<div class="card"><h2>Modifier la partie</h2><div class="small mute" style="margin-bottom:4px">Type de partie</div>'
+  return'<div class="card" id="gedit"><div class="lab" style="align-items:center;margin:0 0 8px"><h2 style="margin:0">Modifier la partie</h2><button class="pbtn ghost sm" data-act="g-edit-close">Fermer</button></div><div class="small mute" style="margin-bottom:4px">Type de partie</div>'
     +'<div class="seg" style="display:flex;width:100%;margin-bottom:8px">'+['E','L','T'].map(k=>'<button style="flex:1;padding:9px 2px" data-act="gm-mode" data-m="'+k+'" class="'+(m===k?'on':'')+'">'+MODES[k]+'</button>').join('')+'</div>'
     +(m!=='E'?'<input class="txt" id="gev" placeholder="'+(m==='L'?'Nom de la ligue':'Nom du tournoi')+'" value="'+esc(g.ev||'')+'" maxlength="30">':'')
     +'<div class="small mute" style="margin:6px 0 4px">Centre de bowling</div><input class="txt" id="gctxc" list="gbowl" placeholder="Ville ou nom du bowling" value="'+esc(x.c||'')+'" maxlength="60" autocomplete="off"><datalist id="gbowl">'+cs.map(v=>'<option value="'+esc(v)+'">').join('')+'</datalist>'
     +'<div class="small mute" style="margin:6px 0 4px">Huilage</div><div class="row2"><select id="gpat" style="flex:2;min-width:0"><option value="">Non précisé</option><option value="M"'+(x.pn==='M'?' selected':'')+'>Maison</option>'+PATS.map(p=>'<option value="'+p[0]+'"'+(x.pn===p[0]?' selected':'')+'>'+p[1]+'</option>').join('')+'<option value="X"'+(x.pn==='X'?' selected':'')+'>Autre</option></select><select id="gpl" style="flex:1;min-width:0"><option value="">— pi</option>'+Array.from({length:25},(_,i)=>30+i).map(l=>'<option value="'+l+'"'+(+x.pl===l?' selected':'')+'>'+l+' pi</option>').join('')+'</select></div>'
     +'<div class="small mute" style="margin:6px 0 4px">Poids de la boule</div><select id="gctxw" style="width:100%"><option value="">Non précisé</option>'+[8,9,10,11,12,13,14,15,16].map(w=>'<option value="'+w+'"'+(+x.w===w?' selected':'')+'>'+wLbl(w)+'</option>').join('')+'</select>'
-    +gBallsCard(g)
+    +gBallsCard(g)+gMoveBox(g)
     +'<div class="small mute" style="margin-top:8px">Les changements sont enregistrés tout de suite et tes stats sont recalculées.</div></div>';
 }
 
@@ -1545,6 +1619,8 @@ function viewHome(){
   const pins='<svg class="pinsbg" width="130" height="130" viewBox="0 0 120 120" aria-hidden="true">'+[[60,100],[44,76],[76,76],[28,52],[60,52],[92,52],[12,28],[44,28],[76,28],[108,28]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="9" fill="#fff"/>').join('')+'</svg>';
   let h=demoBar();
   if(!ui.demo&&!ghCfg())h+='<div class="card syncb">'+ic('cloud',20)+'<span class="t"><b>Appareil non synchronisé</b><small>Tes parties restent seulement sur ce téléphone.</small></span><button class="addb" data-act="gh-open">Connecter</button></div>';
+  else if(!ui.demo&&ghAuthErr())h+='<div class="card syncb">'+ic('cloud',20)+'<span class="t"><b>Synchro arrêtée</b><small>GitHub refuse la clé (elle a sans doute expiré). Tes parties restent sur ce téléphone en attendant.</small></span><button class="addb" data-act="gh-fix">Réparer</button></div>';
+  h+=whoCard();
   if(!A.n){
     h+='<div class="hero">'+pins+'<small>'+esc(greet)+'</small><div class="hl">Prêt pour ta première partie ?</div><p class="hp">Note tes scores frame par frame : ton coach repère tes points faibles et t’aide à progresser.</p><button class="btn hbtn" data-act="go" data-tab="game">Lancer une partie</button></div>';
   }else{
@@ -1756,10 +1832,19 @@ function deckCard(stand,ns){
   const row=a=>'<div>'+a.map(p=>stand.includes(p)?'<button class="dpin'+(sel.includes(p)?' on':'')+'" data-act="dpin" data-p="'+p+'">'+p+'</button>':'<span class="dpin gone"></span>').join('')+'</div>';
   const sorted=sel.slice().sort((a,b)=>a-b);
   const label=sel.length===0?(ns.fresh?'Strike  X':'Spare  /'):(sel.length===stand.length?'Rien de tombé · 0':'Valider · reste '+sorted.join(' – ')+(ns.fresh&&isSplit(sorted)?' (split)':''));
-  return'<div class="card deckc'+((!state.current.r.length&&(ui.ctxOpen||ui.advWhy||ui.bpOpen))?' nost':'')+'" style="padding:8px 12px 6px">'+'<div class="small" style="text-align:center;min-height:20px;line-height:20px">'+(ui.fb?'<b style="color:var(--good);font-size:15px">'+esc(ui.fb)+'</b>':(state.games.length<3?'<span class="mute">'+(ns.fresh?'Touche les quilles <b>restées debout</b> · rien = strike':'Touche les quilles <b>encore debout</b> · rien = spare')+'</span>':'<span class="mute">Frame '+(ns.frame+1)+' · boule '+(ns.ball+1)+' · score <b style="color:var(--ink)">'+score(state.current.r).total+'</b></span>'))+'</div>'
+  return'<div class="card deckc'+((!state.current.r.length&&(ui.ctxOpen||ui.advWhy||ui.bpOpen))?' nost':'')+'" style="padding:8px 12px 6px">'+'<div class="small dhead">'+deckHead(ns)+'</div>'
     +'<div class="deck">'+row([7,8,9,10])+row([4,5,6])+row([2,3])+row([1])+'</div>'
     +'<div class="actrow"><button class="undoB" data-act="undo" aria-label="Annuler le dernier lancer"'+(state.current.r.length?'':' disabled')+'>↶</button><button class="okbtn" data-act="dok">'+label+'</button></div>'
     +'<div class="deckft" style="margin-top:6px"><button class="pbtn ghost sm" data-act="padmode">Saisir par nombre</button>'+spareQuick(ns)+'</div></div>';
+}
+/* ligne au-dessus des quilles : elle reste visible (jeu collé en bas), on y met donc le score et le max possible */
+function deckHead(ns){
+  const r=state.current.r;
+  if(ui.msg)return'<b style="color:var(--good);font-size:15px">'+esc(ui.msg)+'</b>';
+  if(!state.games.length&&r.length<4)return'<span class="mute">'+(ns.fresh?'Touche les quilles <b>restées debout</b> · rien = strike':'Touche les quilles <b>encore debout</b> · rien = spare')+'</span>';
+  if(!r.length)return'<span class="mute">Frame 1 · bonne partie !</span>';
+  const mp=maxPossible(r);
+  return'<span class="mute">Score <b class="hv">'+score(r).total+'</b> · max possible <b class="hv">'+mp+'</b>'+(mp<300?' (−'+(300-mp)+')':'')+'</span>';
 }
 function spareQuick(ns){
   if(ns.fresh)return'';
@@ -1800,16 +1885,45 @@ function liveStats(r){
   return{x,s,o};
 }
 function maxPossible(r){const q=r.slice();let n=0;while(!nextState(q).done&&n++<30)q.push(nextState(q).standing);return score(q).total;}
-function rollFeedback(r){
+function streakMsg(r){
   const S=freshBefore(r);let n=0;
   for(let i=r.length-1;i>=0&&r[i]===10&&S[i];i--)n++;
-  const m=n===2?'Double !':n===3?'Dinde ! 🦃':n>3?n+' strikes d’affilée !':'';
-  if(m){ui.fb=m;clearTimeout(rollFeedback.t);rollFeedback.t=setTimeout(()=>{ui.fb='';if(ui.tab==='game')render();},3000);render();}
+  return n===2?'Double !':n===3?'Dinde ! 🦃':n>3?n+' strikes d’affilée !':'';
+}
+function rollFeedback(r){
+  const m=streakMsg(r);
+  if(m){ui.msg=m;clearTimeout(rollFeedback.t);rollFeedback.t=setTimeout(()=>{ui.msg='';if(ui.tab==='game')render();},3000);render();}
 }
 function sessionStrip(){
   const m=state.settings.mode||'E',x=ctxOf(),ev=evName(m).trim(),b=curBall();
   const parts=[MODES[m]+(m!=='E'&&ev?' · '+ev:''),x.c,b,x.w?x.w+' lb':'',patLabel(x),x.o?OILV[x.o]:'',x.q].filter(Boolean).map(esc);
   return'<div class="card strip"><span class="small sum"><b>'+esc(activeName())+'</b> · '+parts.join(' · ')+'</span><button class="pbtn sm" data-act="chg-toggle">'+ic('swap',14)+' Boule</button><button class="pbtn ghost sm" data-act="hdr-toggle">Régler</button></div>'+(ui.chg?chgCard():'');
+}
+/* enregistre la partie en cours dès qu'elle est terminée ; datée du dernier lancer */
+function saveCurrent(){
+  const c=state.current;if(!c||!Array.isArray(c.r)||!c.r.length||!nextState(c.r).done)return null;
+  const s=score(c.r).total,mo=state.settings.mode||'E',cx=ctxOf(),ctx={};
+  ['c','b','w','o','q','pn','pl'].forEach(k=>{if(cx[k])ctx[k]=cx[k];});
+  const gm={id:Date.now().toString(36),d:new Date(c.t||Date.now()).toISOString(),m:mo,ev:mo==='E'?'':evName(mo).trim(),r:c.r.slice(),l:Object.assign({},c.l),s};
+  if(Object.keys(ctx).length)gm.ctx=ctx;
+  const bsk=(c.bs||[]).filter(x=>x.i<c.r.length).sort((x,y)=>x.i-y.i);if(bsk.length)gm.bs=bsk.map(x=>({i:x.i,b:x.b}));
+  const prev=state.games.map(g=>g.s),avg=prev.length?Math.round(mean(prev)):null,ls=liveStats(gm.r);
+  state.games.push(gm);state.games.sort((a,b)=>String(a.d).localeCompare(String(b.d)));
+  const today=state.games.filter(g=>sameDay(g.d,gm.d));
+  ui.recap={id:gm.id,s,avg,d:avg===null?0:s-avg,first:!prev.length,rec:prev.length>0&&s>Math.max(...prev),x:ls.x,sp:ls.s,o:ls.o,day:today.length,dayAvg:Math.round(mean(today.map(g=>g.s))),msg:streakMsg(gm.r)};
+  state.current={r:[],l:{}};ui.pend=null;ui.sel=[];ui.hdr=undefined;ui.chg=false;ui.fe=null;persist();
+  return gm;
+}
+function autoFinish(){if(!saveCurrent())return false;ui.gameDone=true;ui.msg='';render();try{window.scrollTo(0,0);}catch(e){}return true;}
+/* écran de fin : la feuille de la partie enregistrée, puis Nouvelle partie (évite qu'un double appui lance la suivante) */
+function doneView(g,R){
+  const pl=(n,w)=>n+' '+w+(n>1?'s':'');
+  return'<div class="card donec" style="border-color:var(--good)"><div class="lab" style="align-items:center;margin:0 0 10px"><b style="font-size:17px;color:var(--good)">✓ Partie enregistrée</b><button class="pbtn sm" data-act="gopen" data-id="'+esc(g.id)+'">Détail</button></div>'
+    +boardHTML(g.r,-1,g.l,null)
+    +'<div class="total"><div class="small">'+(R.msg?'<b style="color:var(--good)">'+esc(R.msg)+'</b><br>':'')+(R.rec?'🏆 <b>Nouveau record perso !</b><br>':'')+(R.first?'Première partie enregistrée.':(R.d>=0?'+':'')+R.d+' par rapport à ta moyenne ('+R.avg+')')
+    +'<div class="mute">'+pl(R.x,'strike')+' · '+pl(R.sp,'spare')+' · '+pl(R.o,'frame')+(R.o>1?' ouvertes':' ouverte')+(R.day>1?'<br>Séance du jour : '+R.day+' parties, moyenne '+R.dayAvg:'')+'</div></div><b>'+g.s+'</b></div></div>'
+    +'<button class="okbtn" data-act="g-new" style="width:100%;margin-top:4px">Nouvelle partie</button>'
+    +'<div class="center"><button class="pbtn ghost" data-act="recap-undo">↶ Corriger le dernier lancer</button></div>';
 }
 function recapCard(){
   const R=ui.recap;if(!R||!state.games.some(g=>g.id===R.id))return'';
@@ -1820,18 +1934,17 @@ function recapCard(){
 }
 function viewGame(){
   if(ui.demo)return demoBar()+'<div class="card"><h2>Compte démo en lecture seule</h2><p class="small mute">Explore les stats, les lancers et le coach avec ces données d’exemple. Quitte la démo pour saisir tes vraies parties.</p><button class="btn primary block" data-act="demo-off">Quitter le compte démo</button></div>';
+  if(ui.gameDone){const R=ui.recap,g=R&&state.games.find(x=>x.id===R.id);if(g)return doneView(g,R);ui.gameDone=false;}
   const c=state.current,r=c.r,ns=nextState(r),sc=score(r);
   const open=ui.hdr===undefined?r.length===0:ui.hdr;
   if(!r.length&&!ctxOf().b){const mb=arMain();if(mb){ctxOf().b=mb.n;ctxOf().w=mb.w||'';saveLocal();}}
-  let h=recapCard();
+  let h=(r.length?'':whoCard())+recapCard();
   if(open)h+=setupCard();
   else h+=sessionStrip();
   h+=boardHTML(r,ns.done?-1:ns.frame,c.l,'cur');
   const cf=sc.cum.filter(v=>v!==null).length,ls=r.length>=3?liveStats(r):null,pace=(!ns.done&&cf>=3)?Math.round(sc.total/cf*10):null,pl=(n,w)=>n+' '+w+(n>1?'s':'');
   if(r.length)h+='<div class="total"><div><span class="mute">'+(ns.done?'Partie terminée':'Frame '+(ns.frame+1)+' · boule '+(ns.ball+1)+(ns.standing<10?' · '+ns.standing+' debout':''))+'</span>'
-    +(ui.fb?'<div style="font-weight:800;color:var(--good)">'+esc(ui.fb)+'</div>':'')
-    +(ls?'<div class="small mute">'+pl(ls.x,'strike')+' · '+pl(ls.s,'spare')+' · '+pl(ls.o,'ouverte')+(pace?' · rythme ≈ '+pace:'')+'</div>':'')
-    +(!ns.done&&r.length?'<div class="small">Max possible : <b>'+maxPossible(r)+'</b> <span class="mute">(−'+(300-maxPossible(r))+')</span></div>':'')+'</div><b>'+sc.total+'</b></div>';
+    +(ls?'<div class="small mute">'+pl(ls.x,'strike')+' · '+pl(ls.s,'spare')+' · '+pl(ls.o,'ouverte')+(pace?' · rythme ≈ '+pace:'')+'</div>':'')+'</div><b>'+sc.total+'</b></div>';
 
   if(ui.fe&&ui.fe.k==='cur')return h+feCard();
   if(r.length&&(ns.done||ns.frame>0)&&state.games.length<3)h+='<div class="small mute" style="margin:6px 2px 0">Une erreur ? Touche la frame à corriger.</div>';
@@ -1885,7 +1998,7 @@ function lineChart(sc,o){
   const dt=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),ds=o.dates?o.dates.slice(-d.length):null;
   return'<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Évolution des scores">'
     +'<line x1="'+P+'" x2="'+(W-P)+'" y1="'+y(m)+'" y2="'+y(m)+'" stroke="var(--mute)" stroke-dasharray="4 4" stroke-width="1"/>'
-    +(gl?'<line x1="'+P+'" x2="'+(W-P)+'" y1="'+y(gl)+'" y2="'+y(gl)+'" stroke="var(--good)" stroke-width="1.5"/><text x="'+P+'" y="'+(y(gl)-3)+'" font-size="10" fill="var(--good)">objectif '+gl+'</text>':'')
+    +(gl?'<line x1="'+P+'" x2="'+(W-P)+'" y1="'+y(gl)+'" y2="'+y(gl)+'" stroke="var(--amber)" stroke-width="2" stroke-dasharray="7 4"/><text x="'+(W-P)+'" y="'+(y(gl)-4)+'" font-size="10" font-weight="700" text-anchor="end" fill="var(--amber-ink)">objectif '+gl+'</text>':'')
     +'<polyline points="'+pts+'" fill="none" stroke="var(--accent)" stroke-width="'+(o.ma?1.5:2.5)+'" stroke-opacity="'+(o.ma?.6:1)+'" stroke-linejoin="round" stroke-linecap="round"/>'
     +d.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(o.ma?2.5:3)+'" fill="var(--accent)"/>').join('')
     +ma
@@ -1977,7 +2090,7 @@ function stSpares(A){
 }
 function stContext(){
   const h=ctxCardStats(src())+eventsCard()+duelCard();
-  return h||'<div class="card"><h2>Rien à comparer pour l’instant</h2><p class="small mute">Indique le centre, la boule ou l’état de la piste avant de jouer, ou joue en ligue ou en tournoi : les comparaisons apparaîtront ici (à partir de 2 parties par catégorie).</p></div>';
+  return h||'<div class="card"><h2>Rien à comparer pour l’instant</h2><p class="small mute">Indique le centre, la boule ou l’huilage avant de jouer, ou joue en ligue ou en tournoi : les comparaisons apparaîtront ici (à partir de 2 parties par catégorie).</p></div>';
 }
 function stHistory(A){
   const all=src().slice().reverse(),shown=all.slice(0,ui.hAll?all.length:15);
@@ -2026,7 +2139,11 @@ async function getSample(){
 const PIN_OFF={1:0,2:-6,3:6,4:-12,5:0,6:12,7:-18,8:-6,9:6,10:18};
 const PIN_ROW={1:0,2:1,3:1,4:2,5:2,6:2,7:3,8:3,9:3,10:3};
 const PIN_MIR={1:1,2:3,3:2,4:6,5:5,6:4,7:10,8:9,9:8,10:7};
-const SP_A={10:35,6:32,3:29,9:29,7:15,4:18,2:21,8:21,1:20,5:20};   /* départs boule droite (latte, côté droitier) */
+/* Boule plastique, côté droitier (lattes depuis la gouttière droite). Méthode du joueur :
+   quilles de droite (6, 9, 10) : cible latte 25, on déplace les pieds (33 pour la 10) ;
+   autres quilles : pieds sur la 20, la cible se décale d'environ une latte par quille (20 pour la 5, 24 pour la 7). */
+const SP_A={10:33,6:30.5,3:28.5,9:28.5,7:20,4:20,2:20,8:20,1:20,5:20};
+const SP_T={10:25,7:24};   /* cibles imposées ; les autres se calculent par la ligne droite départ → quille */
 const SP_B={1:0,5:0,2:-3,8:-3,4:-6,7:-9,3:3,9:3,6:6,10:9};           /* décalage 3-6-9 (négatif = vers la droite du droitier) */
 ui.ct='learn';ui.ln={sec:'bases',pins:[],sys:'b',adj:null};
 function lnS(){return state.settings.learn||(state.settings.learn={len:40});}
@@ -2236,14 +2353,14 @@ function lnSpares(){
   let h='<div class="card"><h2>Repères de spare</h2><div class="small mute" style="margin-bottom:6px">Touche la ou les quilles qui restent debout.</div>'+lnDeck(pins)
     +(noStrike(pins)?'<div class="small mute" style="margin-top:10px">Pour ce reste (quille 10, 9 ou 6) : boule plastique, droit sur la quille.</div>':'<div class="row2" style="margin-top:10px"><button class="btn'+(sy==='b'?' primary':'')+'" data-act="ln-sys" data-s="b">Boule de strike (3-6-9)</button><button class="btn'+(sy==='a'?' primary':'')+'" data-act="ln-sys" data-s="a">Boule plastique (droite)</button></div>');
   if(!pins.length){
-    h+='<div class="small mute" style="margin-top:10px">'+(sy==='b'?'Le système <b>3-6-9</b> garde la cible de ton strike et déplace seulement tes pieds : 3, 6 ou 9 lattes du côté opposé à la quille. Il part de ta ligne de strike (voir l’onglet Huile).':'Avec une <b>boule plastique</b> sans effet, tu lances droit vers la quille : seule la position de départ change selon la quille. Les quilles de coin (7 et 10) passent automatiquement en boule plastique.')+'</div></div>';
+    h+='<div class="small mute" style="margin-top:10px">'+(sy==='b'?'Le système <b>3-6-9</b> garde la cible de ton strike et déplace seulement tes pieds : 3, 6 ou 9 lattes du côté opposé à la quille. Il part de ta ligne de strike (voir l’onglet Huile).':'Avec une <b>boule plastique</b> sans effet, tu lances droit vers la quille. Repères par défaut : pour '+(handG()?'la 4, la 8 et la 7':'la 6, la 9 et la 10')+', cible latte 25 et tu déplaces tes pieds (latte 33 pour la '+(handG()?'7':'10')+') ; pour les autres, pieds sur la latte 20 et la cible se décale d’environ une latte par quille (20 pour la 5, 24 pour la '+(handG()?'10':'7')+'). Les quilles de coin (7 et 10) passent automatiquement en boule plastique.')+'</div></div>';
     return h+spTrack();
   }
   return h+spareBody(pins)+spTrack();
 }
 function spDef(p,sy){
   const L=lnLine(),mp=handG()?PIN_MIR[p]:p;
-  if(sy==='a'){const s0=SP_A[mp],pb=pinBoard(p),pf=pinFt(p);return{s:r1(s0),t:r1(s0+(pb-s0)*15/pf)};}
+  if(sy==='a'){const s0=SP_A[mp],pb=pinBoard(p),pf=pinFt(p);return{s:r1(s0),t:r1(SP_T[mp]!==undefined?SP_T[mp]:s0+(pb-s0)*15/pf)};}
   return{s:L.S+SP_B[mp],t:L.T};
 }
 function spVal(p,sy){const c=((state.settings.spc||{})[sy]||{})[p],d=spDef(p,sy);return c?{s:c.s,t:c.t,custom:true,d}:{s:d.s,t:d.t,custom:false,d};}
@@ -2283,7 +2400,7 @@ function spareBody(pins){
   const pb=eff.reduce((x,p)=>x+pinBoard(p),0)/eff.length,pf=eff.reduce((x,p)=>x+pinFt(p),0)/eff.length,L=lnLine(),lbl=pins.join('-');
   let lines,marks,txt,bad=false,note='';
   if(sy==='a'){
-    const endB=s+(t-s)*pf/15;bad=endB<1.5||endB>38.5;
+    const endB=s+(t-s)*pf/15;bad=endB<-1||endB>41;
     lines=[{pts:[[s,0],[Math.max(1,Math.min(39,endB)),pf]]}];
     marks=[{b:s,ft:0,t:'départ '+s,dx:-9,dy:16},{b:t,ft:15,t:'cible '+t,c:'var(--warn)',dx:-7}];
     txt='<div class="kv"><b>Départ</b><span>latte '+s+'</span><b>Cible</b><span>latte '+t+(arrowName(t)?' · près de la '+arrowName(t):'')+'</span></div><div class="small mute" style="margin-top:8px">Lance droit, sans effet. Place tes épaules face à la quille et garde ton pied de départ sur la même latte en finissant.'+(pins.length>1&&!isSpl?' Plusieurs quilles : repère moyen entre les quilles.':'')+(custom?' Le tracé est la ligne droite qui passe par ta cible.':'')+'</div>';
@@ -2396,22 +2513,22 @@ function lnAct(act,b){
   if(act==='ct'){ui.ct=b.dataset.s;render();return;}
   if(act==='ln-sec'){ui.ln.sec=b.dataset.s;render();try{window.scrollTo(0,0);}catch(e){}return;}
   if(PINACT.includes(act)){if(Date.now()-lastPD>700)togglePin(act,+b.dataset.p);return;}
-  if(act==='ln-back'){state.settings.back=!state.settings.back;ui.ln.pins=[];ui.ln.key=null;persist();render();return;}
-  if(act==='ln-two'){state.settings.two=!state.settings.two;persist();render();return;}
+  if(act==='ln-back'){state.settings.back=!state.settings.back;stTouch('back');ui.ln.pins=[];ui.ln.key=null;persist();render();return;}
+  if(act==='ln-two'){state.settings.two=!state.settings.two;stTouch('two');persist();render();return;}
   if(act==='ln-ed'){ui.ln.ed=!ui.ln.ed;render();return;}
-  if(act==='ln-ps'){const p=+b.dataset.p,sy=effSys(curPins()),v=spVal(p,sy),f=b.dataset.f;const c=state.settings.spc||(state.settings.spc={a:{},b:{}});(c[sy]=c[sy]||{});const n={s:v.s,t:v.t};n[f]=Math.max(1,Math.min(39,n[f]+(+b.dataset.d)));c[sy][p]=n;persist();render();return;}
-  if(act==='ln-pr'){const p=+b.dataset.p,sy=effSys(curPins()),c=state.settings.spc;if(c&&c[sy])delete c[sy][p];persist();render();toast('Repère d’origine rétabli');return;}
+  if(act==='ln-ps'){const p=+b.dataset.p,sy=effSys(curPins()),v=spVal(p,sy),f=b.dataset.f;const c=state.settings.spc||(state.settings.spc={a:{},b:{}});(c[sy]=c[sy]||{});const n={s:v.s,t:v.t};n[f]=Math.max(1,Math.min(39,n[f]+(+b.dataset.d)));c[sy][p]=n;stTouch('spc');persist();render();return;}
+  if(act==='ln-pr'){const p=+b.dataset.p,sy=effSys(curPins()),c=state.settings.spc;if(c&&c[sy])delete c[sy][p];stTouch('spc');persist();render();toast('Repère d’origine rétabli');return;}
   if(act==='ln-sp'){ui.spOpen=!ui.spOpen;render();return;}
   if(act==='ln-replay'){lnMount();return;}
   if(act==='ln-key'){ui.ln.key=+b.dataset.p;render();return;}
   if(act==='ln-sys'){ui.ln.sys=b.dataset.s;ui.ln.sysU=(ui.tab==='game'?(curStand()||[]):ui.ln.pins).slice().sort((a,b)=>a-b).join('-');render();return;}
-  if(act==='ln-len'){L.len=Math.max(33,Math.min(47,L.len+(+b.dataset.d)));persist();render();return;}
-  if(act==='ln-lenset'){L.len=+b.dataset.v;persist();render();return;}
-  if(act==='ln-s'||act==='ln-t'){const cur=lnLine();L.s=cur.S;L.t=cur.T;const k=act==='ln-s'?'s':'t';L[k]=Math.max(1,Math.min(39,L[k]+(+b.dataset.d)));persist();render();return;}
-  if(act==='ln-auto'){delete L.s;delete L.t;persist();render();return;}
+  if(act==='ln-len'){L.len=Math.max(33,Math.min(47,L.len+(+b.dataset.d)));stTouch('learn');persist();render();return;}
+  if(act==='ln-lenset'){L.len=+b.dataset.v;stTouch('learn');persist();render();return;}
+  if(act==='ln-s'||act==='ln-t'){const cur=lnLine();L.s=cur.S;L.t=cur.T;const k=act==='ln-s'?'s':'t';L[k]=Math.max(1,Math.min(39,L[k]+(+b.dataset.d)));stTouch('learn');persist();render();return;}
+  if(act==='ln-auto'){delete L.s;delete L.t;stTouch('learn');persist();render();return;}
   if(act==='ln-adj'){ui.ln.adj=(ui.ln.adj===b.dataset.d)?null:b.dataset.d;render();return;}
-  if(act==='ln-apply'){L.s=Math.max(1,Math.min(39,+b.dataset.s));L.t=Math.max(1,Math.min(39,+b.dataset.t));ui.ln.adj=null;persist();render();toast('Ligne mise à jour');return;}
-  if(act==='drill-log'){const g=drillLog();(g[b.dataset.id]=g[b.dataset.id]||[]).push({d:new Date().toISOString(),v:+b.dataset.v});if(g[b.dataset.id].length>30)g[b.dataset.id].shift();persist();render();toast('Résultat noté : '+b.dataset.v);return;}
+  if(act==='ln-apply'){L.s=Math.max(1,Math.min(39,+b.dataset.s));L.t=Math.max(1,Math.min(39,+b.dataset.t));ui.ln.adj=null;stTouch('learn');persist();render();toast('Ligne mise à jour');return;}
+  if(act==='drill-log'){const g=drillLog();(g[b.dataset.id]=g[b.dataset.id]||[]).push({d:new Date().toISOString(),v:+b.dataset.v});if(g[b.dataset.id].length>30)g[b.dataset.id].shift();stTouch('drills');persist();render();toast('Résultat noté : '+b.dataset.v);return;}
 }
 
 function viewCoachAI(){
@@ -2483,6 +2600,7 @@ const ICO={
   dumbbell:'<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>',
   qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
   paste:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/>'
 };
 function ic(n,sz){sz=sz||18;return'<svg class="ic" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[n]+'</svg>';}
@@ -2616,7 +2734,7 @@ function viewProfile(){
     +'<div class="pstats"><span><b>'+(avg===null?'—':avg)+'</b> moyenne</span><span><b>'+A.n+'</b> parties</span><span><b>'+(A.n?Math.max(...A.scores):'—')+'</b> record</span></div></div></div>';
   h+=arsenalCard()+gameStyleCard()+playersCard();
   const gc=ghCfg();
-  h+='<button class="card linkcard" data-act="go" data-tab="settings"><span class="ibox">'+ic('gear')+'</span><span class="t"><b>Réglages</b><small>'+(gc?(GH.st==='err'?'Synchro en attente':'Synchronisé avec GitHub'):'Synchro, sauvegarde, écran')+'</small></span><span class="chev">'+ic('chev',16)+'</span></button>';
+  h+='<button class="card linkcard" data-act="go" data-tab="settings"><span class="ibox">'+ic('gear')+'</span><span class="t"><b>Réglages</b><small>'+(gc?(ghAuthErr()?'Synchro arrêtée : clé refusée':GH.st==='err'?'Synchro en attente':'Synchronisé avec GitHub'):'Synchro, sauvegarde, écran')+'</small></span><span class="chev">'+ic('chev',16)+'</span></button>';
   h+='<button class="card linkcard" data-act="map-open" data-b="profile"><span class="ibox">'+ic('pin')+'</span><span class="t"><b>Bowlings de France</b><small>Carte et liste de '+BOW.length+' centres</small></span><span class="chev">'+ic('chev',16)+'</span></button>';
   return h;
 }
@@ -2624,7 +2742,7 @@ function viewSettings(){
   let h='<button class="back" data-act="go" data-tab="profile">'+ic('back',18)+'Profil</button>';
   if(ui.demo)return h+demoBar();
   if(ui.paired)h+='<div class="card" style="border-color:var(--good)"><h2>Ce navigateur est connecté ✓</h2><div class="small">Les parties et l’arsenal arrivent tout seuls.</div><div class="small mute" style="margin:8px 0">Tu utilises l’appli installée sur l’écran d’accueil ? Elle a sa propre mémoire : copie la clé ici, ouvre l’appli, puis Profil › Réglages › <b>Coller la clé</b>.</div><button class="btn block" data-act="gh-share">'+ic('copy',17)+' Copier la clé</button></div>';
-  h+=ghCard()+bkCard();
+  h+=whoCard()+ghCard()+bkCard();
   h+='<div class="card"><h2>Écran</h2><div class="tog" style="padding-top:2px"><span>Garder l’écran allumé pendant une partie</span><button class="sw'+(state.settings.noWake?'':' on')+'" data-act="wake-toggle" aria-label="Garder l’écran allumé" aria-pressed="'+(state.settings.noWake?'false':'true')+'"></button></div></div>';
   return h;
 }
@@ -2829,7 +2947,7 @@ function render(){
   wlSync();
 }
 const VIDEO=false; /* analyse vidéo masquée pour l'instant : passer à true pour la réactiver */
-function goTab(t){if(t==='throw'&&!VIDEO)t='home';ui.fe=null;ui.tab=t;ui.abandon=false;ui.delId=null;ui.gv=null;render();try{window.scrollTo(0,0);}catch(e){}}
+function goTab(t){if(t==='throw'&&!VIDEO)t='home';ui.fe=null;ui.tab=t;ui.abandon=false;ui.delId=null;ui.gv=null;ui.gEdit=null;ui.mvTo=null;render();try{window.scrollTo(0,0);}catch(e){}}
 const PINACT=['dpin','pin','fe-pin','ln-pin'];let lastPD=0;
 function togglePin(act,p){
   const y=window.scrollY;
@@ -2874,9 +2992,10 @@ document.addEventListener('click',e=>{
     render();return;
   }
   if(act==='roll'){
-    const v=+b.dataset.v;ui.pend=null;ui.abandon=false;ui.recap=null;ui.fb='';
+    const v=+b.dataset.v;ui.pend=null;ui.abandon=false;ui.recap=null;ui.msg='';
     c.r.push(v);c.t=Date.now();
     const ns=nextState(c.r);
+    if(ns.done){autoFinish();return;}
     if(!ns.done&&ns.standing<10){ui.pend=c.r.length-1;ui.sel=[];}
     persist(true);render();rollFeedback(c.r);
   }else if(act==='dpin'){
@@ -2888,7 +3007,8 @@ document.addEventListener('click',e=>{
       c.r.push(stand.length-sel.length);c.t=Date.now();
       const n2=nextState(c.r);
       if(!n2.done&&n2.standing<10&&sel.length)c.l[c.r.length-1]=sel.slice().sort((a,b)=>a-b);
-      ui.sel=[];ui.pend=null;ui.abandon=false;ui.recap=null;ui.fb='';persist(true);render();rollFeedback(c.r);
+      if(n2.done){ui.sel=[];ui.pend=null;ui.abandon=false;autoFinish();return;}
+      ui.sel=[];ui.pend=null;ui.abandon=false;ui.recap=null;ui.msg='';persist(true);render();rollFeedback(c.r);
     }
   }else if(act==='padmode'){
     ui.pad=!ui.pad;ui.sel=[];ui.pend=null;render();
@@ -2904,17 +3024,33 @@ document.addEventListener('click',e=>{
     if(ui.abandon){state.current={r:[],l:{}};ui.abandon=false;ui.pend=null;ui.hdr=undefined;ui.chg=false;persist(true);}else ui.abandon=true;
     render();
   }else if(act==='save'){
-    const s=score(c.r).total;
-    const mo=state.settings.mode||'E';
-    const cx=ctxOf(),ctx={};['c','b','w','o','q','pn','pl'].forEach(k=>{if(cx[k])ctx[k]=cx[k];});
-    const gm={id:Date.now().toString(36),d:new Date().toISOString(),m:mo,ev:mo==='E'?'':evName(mo).trim(),r:c.r.slice(),l:Object.assign({},c.l),s};
-    if(Object.keys(ctx).length)gm.ctx=ctx;
-    const bsk=(c.bs||[]).filter(x=>x.i<c.r.length).sort((x,y)=>x.i-y.i);if(bsk.length)gm.bs=bsk.map(x=>({i:x.i,b:x.b}));
-    const prev=state.games.map(g=>g.s),avg=prev.length?Math.round(mean(prev)):null,ls=liveStats(gm.r);
-    state.games.push(gm);
-    const today=state.games.filter(g=>sameDay(g.d,gm.d));
-    ui.recap={id:gm.id,s,avg,d:avg===null?0:s-avg,first:!prev.length,rec:prev.length>0&&s>Math.max(...prev),x:ls.x,sp:ls.s,o:ls.o,day:today.length,dayAvg:Math.round(mean(today.map(g=>g.s)))};
-    state.current={r:[],l:{}};ui.pend=null;ui.sel=[];ui.hdr=undefined;ui.chg=false;persist();render();window.scrollTo(0,0);
+    if(!autoFinish())render();
+  }else if(act==='g-new'){
+    ui.gameDone=false;ui.recap=null;render();try{window.scrollTo(0,0);}catch(x){}
+  }else if(act==='recap-undo'){
+    const R=ui.recap,g=R&&state.games.find(x=>x.id===R.id);if(!g){ui.gameDone=false;render();return;}
+    ghTomb(g.id);state.games=state.games.filter(x=>x.id!==g.id);
+    const r=g.r.slice(0,-1),l={};Object.keys(g.l||{}).forEach(k=>{if(+k<r.length)l[k]=g.l[k];});
+    const cur={r,l,t:Date.now()},bs=(g.bs||[]).filter(x=>x.i<=r.length);if(bs.length)cur.bs=bs;
+    state.current=cur;if(g.m)state.settings.mode=g.m;
+    Object.assign(ui,{recap:null,gameDone:false,hdr:false,pend:null,sel:[],msg:''});persist();render();toast('Dernier lancer retiré : saisis-le de nouveau');
+  }else if(act==='who-set'){
+    const id=b.dataset.id;if(!state.profiles.some(p=>p.id===id))return;state.whoOk=id;
+    if(id!==state.active)switchProfile(id);else{persist(true);render();toast('Joueur : '+activeName());}
+  }else if(act==='g-edit'){
+    ui.gEdit=b.dataset.id;ui.mvTo=null;render();setTimeout(()=>{const el=$('#gedit');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},40);
+  }else if(act==='g-edit-close'){
+    ui.gEdit=null;ui.mvTo=null;render();
+  }else if(act==='g-move'){
+    const id=b.dataset.id;if(ui.mvTo===id){moveGame(ui.gv,id);}else{ui.mvTo=id;const y=window.scrollY;render();try{window.scrollTo(0,y);}catch(x){}}
+  }else if(act==='gh-fix'){
+    ui.ghNew=true;goTab('settings');setTimeout(()=>{const el=$('#ghtok2');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},40);
+  }else if(act==='gh-new'){
+    ui.ghNew=!ui.ghNew;render();
+  }else if(act==='gh-save2'){
+    const cf=ghCfg(),o=ghParse((($('#ghtok2')||{}).value||'').trim());if(!cf)return;
+    if(!o){toast('Colle la nouvelle clé complète (ou le lien de connexion)');return;}
+    ghSet({repo:o.repo||cf.repo,tok:o.tok});ui.ghNew=false;GH.st='';GH.code=0;render();ghSync(true);
   }else if(act==='del'){
     if(ui.delId===b.dataset.id){ghTomb(b.dataset.id);state.games=state.games.filter(g=>g.id!==b.dataset.id);ui.delId=null;persist();}else ui.delId=b.dataset.id;
     render();
@@ -2982,7 +3118,7 @@ document.addEventListener('click',e=>{
   }else if(act==='b-other'){
     ui.bOther=!ui.bOther;ui.bpOpen=true;render();if(ui.bOther)setTimeout(()=>{const i=$('#ctxb');if(i)i.focus();},30);
   }else if(act==='pstyle'){
-    const st=state.settings,v=b.dataset.s;st.back=v==='back';st.two=v==='two';ui.ln.pins=[];ui.ln.key=null;persist();render();
+    const st=state.settings,v=b.dataset.s;st.back=v==='back';st.two=v==='two';stTouch('back','two');ui.ln.pins=[];ui.ln.key=null;persist();render();
   }else if(act==='map-open'){
     ui.mapBack=b.dataset.b||'profile';goTab('map');
   }else if(act==='map-back'){
@@ -3034,24 +3170,24 @@ document.addEventListener('click',e=>{
     const sc=analyze(state.games).scores,cur=Math.round(mean(sc.slice(-10)));
     if(!(v>=50&&v<=299)){toast('Entre une moyenne entre 50 et 299');return;}
     if(sc.length&&v<=cur){toast('Choisis un objectif au-dessus de ta moyenne actuelle ('+cur+')');return;}
-    state.settings.goal={t:v,b:sc.length?cur:v};ui.goalEdit=false;persist();render();toast('Objectif fixé : '+v);
+    state.settings.goal={t:v,b:sc.length?cur:v};stTouch('goal');ui.goalEdit=false;persist();render();toast('Objectif fixé : '+v);
   }else if(act==='goal-edit'){
     ui.goalEdit=true;render();
   }else if(act==='goal-cancel'){
     ui.goalEdit=false;render();
   }else if(act==='goal-clear'){
-    delete state.settings.goal;ui.goalEdit=false;persist();render();
+    delete state.settings.goal;stTouch('goal');ui.goalEdit=false;persist();render();
   }else if(act==='sum'){
     ui.sum=!ui.sum;render();
   }else if(act==='fm'){
     ui.fm=b.dataset.m;ui.hAll=false;render();
   }else if(act==='gview'){
-    ui.fe=null;ui.gv=b.dataset.id;ui.delId=null;render();window.scrollTo(0,0);
+    ui.fe=null;ui.gv=b.dataset.id;ui.delId=null;ui.gEdit=null;ui.mvTo=null;render();window.scrollTo(0,0);
   }else if(act==='gback'){
-    ui.fe=null;ui.gv=null;ui.delId=null;render();
+    ui.fe=null;ui.gv=null;ui.delId=null;ui.gEdit=null;ui.mvTo=null;render();
   }else if(act==='gnav'){
     const arr=src(),k=arr.findIndex(g=>g.id===ui.gv)+(+b.dataset.n);
-    if(arr[k]){ui.fe=null;ui.gv=arr[k].id;ui.delId=null;render();window.scrollTo(0,0);}
+    if(arr[k]){ui.fe=null;ui.gv=arr[k].id;ui.delId=null;ui.gEdit=null;ui.mvTo=null;render();window.scrollTo(0,0);}
   }else if(act==='gdel'){
     if(ui.delId===b.dataset.id){ghTomb(b.dataset.id);state.games=state.games.filter(g=>g.id!==b.dataset.id);ui.gv=null;ui.delId=null;persist();toast('Partie supprimée');}else ui.delId=b.dataset.id;
     render();
@@ -3071,7 +3207,7 @@ document.addEventListener('click',e=>{
     ui.ghQR=!ui.ghQR;render();
   }else if(act==='gh-paste'){
     (async()=>{let t='';try{t=await navigator.clipboard.readText();}catch(e){}
-      const i=$('#ghtok');if(!t){toast('Colle la clé dans le champ (appui long › Coller)');if(i)i.focus();return;}
+      const i=$('#ghtok2')||$('#ghtok');if(!t){toast('Colle la clé dans le champ (appui long › Coller)');if(i)i.focus();return;}
       const o=ghParse(t);if(i)i.value=o?o.tok:t.trim();if(o&&o.repo){const r=$('#ghrepo');if(r)r.value=o.repo;}
       toast(o?'Clé collée ✓ : touche Connecter':'Ce texte ne ressemble pas à une clé');})();
   }else if(act==='gh-share'||act==='gh-link'){
@@ -3092,7 +3228,7 @@ document.addEventListener('click',e=>{
   }else if(act==='padd'){
     if(state.profiles.length<4){state.profiles.push({id:'p'+Date.now().toString(36),name:'Joueur '+(state.profiles.length+1),data:null});persist();render();}
   }else if(act==='pdel'){
-    if(ui.delP===b.dataset.id){state.profiles=state.profiles.filter(x=>x.id!==b.dataset.id);ui.delP=null;persist();}else ui.delP=b.dataset.id;
+    if(ui.delP===b.dataset.id){const id=b.dataset.id;if(id===state.active||state.profiles.length<2)return;ghTomb('profile:'+id);state.profiles=state.profiles.filter(x=>x.id!==id);if(state.whoOk===id)delete state.whoOk;ui.delP=null;persist();toast('Joueur supprimé');}else ui.delP=b.dataset.id;
     render();
   }else if(act==='vplay'){
     const v=ui.t.vid;if(v){if(v.paused)v.play().catch(()=>{});else v.pause();}
@@ -3128,7 +3264,7 @@ document.addEventListener('click',e=>{
   }else if(act.startsWith('ln-')||act==='ct'||act==='drill-log'){
     lnAct(act,b);
   }else if(act==='hand'){
-    state.settings.hand=b.dataset.h;persist();render();
+    state.settings.hand=b.dataset.h;stTouch('hand');persist();render();
   }else if(act==='plan'){
     askCoach('Fais-moi un diagnostic en 3 points maximum (avec les chiffres), puis un plan d’entraînement de 2 semaines en 3 séances de 45 minutes maximum avec des exercices concrets, puis un conseil mental.');
   }else if(act==='ask'){
@@ -3145,7 +3281,7 @@ document.addEventListener('input',e=>{
   else if(e.target.id==='arnote'){if(ui.arE)ui.arE.d.note=e.target.value;}
   else if(e.target.id==='gbn'){(ui.gbe||(ui.gbe={i:1,v:''})).v=e.target.value;showSug('ge',e.target.value);}
   else if(e.target.id==='mq'){ui.mq=e.target.value;ui.msel=null;mapPaint();const l=$('#mlist');if(l)l.innerHTML=mapListHTML();const m=$('#msel');if(m)m.innerHTML=mapSelHTML();}
-  else if(e.target.id==='ev'){state.settings[(state.settings.mode==='L')?'evL':'evT']=e.target.value;persist(true);}
+  else if(e.target.id==='ev'){const k=(state.settings.mode==='L')?'evL':'evT';state.settings[k]=e.target.value;stTouch(k);persist(true);}
 });
 document.addEventListener('focusin',e=>{
   if(e.target.id==='ctxc')showSug('c',e.target.value);else if(e.target.id==='ctxb')showSug('b',e.target.value);else if(e.target.id==='chgb')showSug('x',e.target.value);else if(e.target.id==='arn')showSug('ab',e.target.value);
@@ -3171,14 +3307,14 @@ document.addEventListener('change',e=>{
   else if(el.id==='slow'){ui.t.slow=+el.value;render();}
   else if(el.id==='turns'){ui.t.turns=el.value;render();}
   else if(el.classList&&el.classList.contains('pn')){
-    const pr=state.profiles.find(x=>x.id===el.dataset.id),v=el.value.trim();
-    if(pr&&v){pr.name=v.slice(0,16);persist();renderWho();}
+    const pr=state.profiles.find(x=>x.id===el.dataset.id),v=el.value.trim().slice(0,16);
+    if(pr&&v&&v!==pr.name){pr.name=v;pr.ne=new Date().toISOString();persist();renderWho();toast('Joueur renommé : '+v);}
   }
 });
 
 window.addEventListener('error',ev=>{try{const el=$('#err');el.style.display='block';el.textContent='Erreur : '+(ev.message||'inconnue');}catch(x){}});
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>goTab(b.dataset.tab)));
-loadLocal();ensureProfiles();ghFromHash();setNavH();render();ghInit();
+loadLocal();ensureProfiles();stInit(state.settings);saveCurrent();ghFromHash();setNavH();render();ghInit();
 window.addEventListener('resize',setNavH);
 document.addEventListener('visibilitychange',()=>{wlSync();});
 setInterval(wlSync,60000);
